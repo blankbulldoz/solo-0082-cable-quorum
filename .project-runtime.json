@@ -53,6 +53,14 @@
     {
       "workflow_id": "export",
       "command": "python3 -m cablequorum.verify export"
+    },
+    {
+      "workflow_id": "cutover-order",
+      "command": "python3 -m cablequorum.verify cutover"
+    },
+    {
+      "workflow_id": "cutover-demo",
+      "command": "python3 -m cablequorum.cutover_demo"
     }
   ]
 }

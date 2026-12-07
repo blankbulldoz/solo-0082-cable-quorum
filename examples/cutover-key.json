@@ -1,0 +1,171 @@
+{
+  "format": 1,
+  "title": "双端键切换 · 次序对照演示",
+  "horizon": 12,
+  "systems": {
+    "west": "harbor-a",
+    "east": "harbor-b"
+  },
+  "ports": [
+    {
+      "side": "west",
+      "port": "w1"
+    },
+    {
+      "side": "east",
+      "port": "e1"
+    },
+    {
+      "side": "west",
+      "port": "w2"
+    },
+    {
+      "side": "east",
+      "port": "e2"
+    },
+    {
+      "side": "west",
+      "port": "w3"
+    },
+    {
+      "side": "east",
+      "port": "e3"
+    }
+  ],
+  "min_links": 1,
+  "hash": {
+    "west": "l2",
+    "east": "l3"
+  },
+  "observations": [
+    {
+      "tick": 0,
+      "side": "west",
+      "port": "w1",
+      "carrier": true,
+      "sync": true,
+      "collect": true,
+      "distribute": true,
+      "speed": 1000,
+      "key": 10,
+      "peer_system": "harbor-b",
+      "peer_port": "e1",
+      "peer_key": 20
+    },
+    {
+      "tick": 0,
+      "side": "east",
+      "port": "e1",
+      "carrier": true,
+      "sync": true,
+      "collect": true,
+      "distribute": true,
+      "speed": 1000,
+      "key": 20,
+      "peer_system": "harbor-a",
+      "peer_port": "w1",
+      "peer_key": 10
+    },
+    {
+      "tick": 0,
+      "side": "west",
+      "port": "w2",
+      "carrier": true,
+      "sync": true,
+      "collect": true,
+      "distribute": true,
+      "speed": 1000,
+      "key": 10,
+      "peer_system": "harbor-b",
+      "peer_port": "e2",
+      "peer_key": 20
+    },
+    {
+      "tick": 0,
+      "side": "east",
+      "port": "e2",
+      "carrier": true,
+      "sync": true,
+      "collect": true,
+      "distribute": true,
+      "speed": 1000,
+      "key": 20,
+      "peer_system": "harbor-a",
+      "peer_port": "w2",
+      "peer_key": 10
+    },
+    {
+      "tick": 0,
+      "side": "west",
+      "port": "w3",
+      "carrier": true,
+      "sync": true,
+      "collect": true,
+      "distribute": true,
+      "speed": 1000,
+      "key": 10,
+      "peer_system": "harbor-b",
+      "peer_port": "e3",
+      "peer_key": 20
+    },
+    {
+      "tick": 0,
+      "side": "east",
+      "port": "e3",
+      "carrier": true,
+      "sync": true,
+      "collect": true,
+      "distribute": true,
+      "speed": 1000,
+      "key": 20,
+      "peer_system": "harbor-a",
+      "peer_port": "w3",
+      "peer_key": 10
+    }
+  ],
+  "flows": [
+    {
+      "id": "key-copier",
+      "side": "west",
+      "start": 0,
+      "end": 12,
+      "rate": 350,
+      "src": "192.0.2.11",
+      "dst": "198.51.100.30",
+      "protocol": "tcp",
+      "sport": 20000,
+      "dport": 443,
+      "src_mac": "02:00:00:00:00:01",
+      "dst_mac": "02:00:00:00:00:02"
+    },
+    {
+      "id": "key-index",
+      "side": "west",
+      "start": 0,
+      "end": 12,
+      "rate": 300,
+      "src": "192.0.2.11",
+      "dst": "198.51.100.30",
+      "protocol": "tcp",
+      "sport": 20017,
+      "dport": 443,
+      "src_mac": "02:00:00:00:00:01",
+      "dst_mac": "02:00:00:00:00:02"
+    },
+    {
+      "id": "key-sync",
+      "side": "west",
+      "start": 0,
+      "end": 12,
+      "rate": 250,
+      "src": "192.0.2.11",
+      "dst": "198.51.100.30",
+      "protocol": "tcp",
+      "sport": 20034,
+      "dport": 443,
+      "src_mac": "02:00:00:00:00:01",
+      "dst_mac": "02:00:00:00:00:02"
+    }
+  ],
+  "counters": []
+}

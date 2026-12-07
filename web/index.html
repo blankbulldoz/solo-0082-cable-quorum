@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="/web/core.css">
   <link rel="stylesheet" href="/web/workbench.css">
   <link rel="stylesheet" href="/web/evidence.css">
+  <link rel="stylesheet" href="/web/cutover.css">
   <script type="module" src="/web/app.js"></script>
 </head>
 <body>
@@ -16,6 +17,7 @@
       <nav aria-label="工作区">
         <button type="button" data-pane="overview" aria-current="page">端口复核</button>
         <button type="button" data-pane="trial">检修试算</button>
+        <button type="button" data-pane="cutover">切换顺序</button>
         <button type="button" data-pane="handoff">交接件</button>
       </nav>
       <label class="button import-button">导入录制<input type="file" id="capture-file" accept=".json,application/json"></label>
@@ -81,6 +83,35 @@
         <section class="surface trial-result">
           <div class="section-head"><h2>承载与分流变化</h2><button type="button" id="seal" disabled>封存本次试算</button></div>
           <div id="trial-result"><p class="muted">填写候选后计算，逐个边界查看对照。</p></div>
+        </section>
+      </div>
+    </section>
+    <section id="cutover" class="pane" hidden aria-label="切换顺序规划">
+      <div class="cutover-grid">
+        <form id="cutover-form" class="surface editor cutover-editor">
+          <div class="section-head">
+            <h2>双端分开下发的切换顺序</h2>
+            <div class="row-actions">
+              <button type="button" id="cutover-demo-key" class="text-button">载入键切换对照</button>
+              <button type="button" id="cutover-demo-deadlock" class="text-button">载入全序不可行</button>
+            </div>
+          </div>
+          <div class="cutover-policy">
+            <label>交接时刻<select id="cutover-tick"></select></label>
+            <label>最少成员数<input id="cutover-min" type="number" min="1" max="32" value="2" required></label>
+            <label>西端哈希<select id="cutover-hash-west"><option value="l2">二层</option><option value="l3">三层</option><option value="l4">四层</option></select></label>
+            <label>东端哈希<select id="cutover-hash-east"><option value="l2">二层</option><option value="l3">三层</option><option value="l4">四层</option></select></label>
+          </div>
+          <div class="section-head line"><h3>必须继续承载的关键流</h3></div>
+          <div id="cutover-flows" class="cutover-flows"><p class="muted">载入录制后选择。</p></div>
+          <div class="section-head line"><h3>两端可单独执行的端口动作</h3><button type="button" id="cutover-add-action" class="text-button">添加动作</button></div>
+          <div id="cutover-actions"></div>
+          <button type="submit" class="primary">计算可照着执行的顺序</button>
+          <p class="muted cutover-hint">试算全程沿用所选时刻的现场观测，逐个应用动作，动作之间重新核对双端配对、获选组和方向流。关键流有出口但该出口超额，也算中断。目标为累计关键流换口次数最少，并列时按动作标识字典序给出唯一稳定顺序。</p>
+        </form>
+        <section class="surface cutover-result" aria-label="顺序结果与逐步证据">
+          <div class="section-head"><h2>顺序与逐步证据</h2><span id="cutover-status" class="badge neutral">待计算</span></div>
+          <div id="cutover-result"><p class="muted">选择交接时刻、勾选关键流、录入动作与依赖后计算；也可直接载入两份演示计划，查看同一起点终点的次序对照和全序不可行分类。</p></div>
         </section>
       </div>
     </section>

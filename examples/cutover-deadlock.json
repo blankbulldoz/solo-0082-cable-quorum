@@ -1,0 +1,221 @@
+{
+  "format": 1,
+  "title": "容量封死 · 全序不可行演示",
+  "horizon": 12,
+  "systems": {
+    "west": "harbor-a",
+    "east": "harbor-b"
+  },
+  "ports": [
+    {
+      "side": "west",
+      "port": "w1"
+    },
+    {
+      "side": "east",
+      "port": "e1"
+    },
+    {
+      "side": "west",
+      "port": "w2"
+    },
+    {
+      "side": "east",
+      "port": "e2"
+    },
+    {
+      "side": "west",
+      "port": "w3"
+    },
+    {
+      "side": "east",
+      "port": "e3"
+    },
+    {
+      "side": "west",
+      "port": "w4"
+    },
+    {
+      "side": "east",
+      "port": "e4"
+    }
+  ],
+  "min_links": 2,
+  "hash": {
+    "west": "l4",
+    "east": "l3"
+  },
+  "observations": [
+    {
+      "tick": 0,
+      "side": "west",
+      "port": "w1",
+      "carrier": true,
+      "sync": true,
+      "collect": true,
+      "distribute": true,
+      "speed": 1000,
+      "key": 10,
+      "peer_system": "harbor-b",
+      "peer_port": "e1",
+      "peer_key": 20
+    },
+    {
+      "tick": 0,
+      "side": "east",
+      "port": "e1",
+      "carrier": true,
+      "sync": true,
+      "collect": true,
+      "distribute": true,
+      "speed": 1000,
+      "key": 20,
+      "peer_system": "harbor-a",
+      "peer_port": "w1",
+      "peer_key": 10
+    },
+    {
+      "tick": 0,
+      "side": "west",
+      "port": "w2",
+      "carrier": true,
+      "sync": true,
+      "collect": true,
+      "distribute": true,
+      "speed": 1000,
+      "key": 10,
+      "peer_system": "harbor-b",
+      "peer_port": "e2",
+      "peer_key": 20
+    },
+    {
+      "tick": 0,
+      "side": "east",
+      "port": "e2",
+      "carrier": true,
+      "sync": true,
+      "collect": true,
+      "distribute": true,
+      "speed": 1000,
+      "key": 20,
+      "peer_system": "harbor-a",
+      "peer_port": "w2",
+      "peer_key": 10
+    },
+    {
+      "tick": 0,
+      "side": "west",
+      "port": "w3",
+      "carrier": true,
+      "sync": true,
+      "collect": true,
+      "distribute": true,
+      "speed": 1000,
+      "key": 10,
+      "peer_system": "harbor-b",
+      "peer_port": "e3",
+      "peer_key": 20
+    },
+    {
+      "tick": 0,
+      "side": "east",
+      "port": "e3",
+      "carrier": true,
+      "sync": true,
+      "collect": true,
+      "distribute": true,
+      "speed": 1000,
+      "key": 20,
+      "peer_system": "harbor-a",
+      "peer_port": "w3",
+      "peer_key": 10
+    },
+    {
+      "tick": 0,
+      "side": "west",
+      "port": "w4",
+      "carrier": true,
+      "sync": true,
+      "collect": true,
+      "distribute": true,
+      "speed": 1000,
+      "key": 10,
+      "peer_system": "harbor-b",
+      "peer_port": "e4",
+      "peer_key": 20
+    },
+    {
+      "tick": 0,
+      "side": "east",
+      "port": "e4",
+      "carrier": true,
+      "sync": true,
+      "collect": true,
+      "distribute": true,
+      "speed": 1000,
+      "key": 20,
+      "peer_system": "harbor-a",
+      "peer_port": "w4",
+      "peer_key": 10
+    }
+  ],
+  "flows": [
+    {
+      "id": "dl-feed-1",
+      "side": "west",
+      "start": 0,
+      "end": 12,
+      "rate": 400,
+      "src": "10.40.3.1",
+      "dst": "10.50.0.4",
+      "protocol": "tcp",
+      "sport": 60069,
+      "dport": 803,
+      "src_mac": "02:00:00:00:00:01",
+      "dst_mac": "02:00:00:00:00:02"
+    },
+    {
+      "id": "dl-feed-2",
+      "side": "west",
+      "start": 0,
+      "end": 12,
+      "rate": 400,
+      "src": "10.40.3.2",
+      "dst": "10.50.1.4",
+      "protocol": "tcp",
+      "sport": 60106,
+      "dport": 803,
+      "src_mac": "02:00:00:00:00:01",
+      "dst_mac": "02:00:00:00:00:02"
+    },
+    {
+      "id": "dl-feed-3",
+      "side": "west",
+      "start": 0,
+      "end": 12,
+      "rate": 400,
+      "src": "10.40.3.3",
+      "dst": "10.50.2.4",
+      "protocol": "tcp",
+      "sport": 60143,
+      "dport": 803,
+      "src_mac": "02:00:00:00:00:01",
+      "dst_mac": "02:00:00:00:00:02"
+    },
+    {
+      "id": "dl-guard",
+      "side": "west",
+      "start": 0,
+      "end": 12,
+      "rate": 300,
+      "src": "10.40.3.4",
+      "dst": "10.50.3.4",
+      "protocol": "tcp",
+      "sport": 60180,
+      "dport": 803,
+      "src_mac": "02:00:00:00:00:01",
+      "dst_mac": "02:00:00:00:00:02"
+    }
+  ],
+  "counters": []
+}

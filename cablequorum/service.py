@@ -1,6 +1,7 @@
 from . import capture, policy, receipts
 from .canonical import identifier
 from .comparison import compare
+from .cutover import plan_cutover
 from .load_export import render
 from .replay import frames
 from .timeline import summarize
@@ -48,6 +49,14 @@ class Workbench:
         receipt = receipts.seal(record, candidate)
         self.store.put(('receipt', receipt['id'], record['title'], receipt))
         return receipt
+
+    def cutover(self, raw):
+        request = obj(raw, '切换顺序请求')
+        key = request.get('id')
+        if not isinstance(key, str):
+            raise InputError('请输入录制标识')
+        record = self.store.fetch('capture', key)
+        return plan_cutover(record, request)
 
     def verify(self, raw):
         receipt = receipts.verify(raw)

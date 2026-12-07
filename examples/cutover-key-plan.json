@@ -1,0 +1,102 @@
+{
+  "tick": 0,
+  "min_links": 1,
+  "hash": {
+    "west": "l2",
+    "east": "l3"
+  },
+  "key_flows": [
+    "key-copier",
+    "key-index",
+    "key-sync"
+  ],
+  "actions": [
+    {
+      "id": "w1-rekey",
+      "side": "west",
+      "port": "w1",
+      "op": "set_key",
+      "key": 11,
+      "peer_key": 21,
+      "label": "西端 w1 聚合键 10→11，对端键声明 20→21"
+    },
+    {
+      "id": "e1-rekey",
+      "side": "east",
+      "port": "e1",
+      "op": "set_key",
+      "key": 21,
+      "peer_key": 11,
+      "after": [
+        "w1-rekey"
+      ],
+      "label": "东端 e1 聚合键 20→21，对端键声明 10→11"
+    },
+    {
+      "id": "w2-rekey",
+      "side": "west",
+      "port": "w2",
+      "op": "set_key",
+      "key": 11,
+      "peer_key": 21,
+      "label": "西端 w2 聚合键 10→11，对端键声明 20→21"
+    },
+    {
+      "id": "e2-rekey",
+      "side": "east",
+      "port": "e2",
+      "op": "set_key",
+      "key": 21,
+      "peer_key": 11,
+      "after": [
+        "w2-rekey"
+      ],
+      "label": "东端 e2 聚合键 20→21，对端键声明 10→11"
+    },
+    {
+      "id": "w3-rekey",
+      "side": "west",
+      "port": "w3",
+      "op": "set_key",
+      "key": 11,
+      "peer_key": 21,
+      "label": "西端 w3 聚合键 10→11，对端键声明 20→21"
+    },
+    {
+      "id": "e3-rekey",
+      "side": "east",
+      "port": "e3",
+      "op": "set_key",
+      "key": 21,
+      "peer_key": 11,
+      "after": [
+        "w3-rekey"
+      ],
+      "label": "东端 e3 聚合键 20→21，对端键声明 10→11"
+    }
+  ],
+  "probes": [
+    {
+      "name": "逐对切换：完成一对双端键再动下一对",
+      "order": [
+        "w1-rekey",
+        "e1-rekey",
+        "w2-rekey",
+        "e2-rekey",
+        "w3-rekey",
+        "e3-rekey"
+      ]
+    },
+    {
+      "name": "先改完三端西键，再统一改东键",
+      "order": [
+        "w1-rekey",
+        "w2-rekey",
+        "w3-rekey",
+        "e1-rekey",
+        "e2-rekey",
+        "e3-rekey"
+      ]
+    }
+  ]
+}

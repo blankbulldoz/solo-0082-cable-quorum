@@ -1,6 +1,9 @@
 import { captureView, get, post, upload } from './api.js';
 import { drawComparison } from './comparison-panel.js';
 import { drawCounters } from './counter-panel.js';
+import {
+  drawCutoverResult, fillCutoverPlan, populateCutover, readCutoverRequest,
+} from './cutover-panel.js';
 import { element, find, note } from './dom.js';
 import { updateReceipts } from './handoff.js';
 import { drawLoads } from './load-panel.js';
@@ -72,6 +75,7 @@ async function openCapture(key) {
   find('captures').value = key;
   invalidateTrial();
   populatePlan(record);
+  populateCutover(record, ticks);
   await selectTick(ticks[0].tick);
 }
 
@@ -169,6 +173,47 @@ find('seal').addEventListener('click', action(async () => {
   await updateReceipts();
   pane('handoff');
   notice('试算交接件已封存。');
+}));
+
+async function runCutover() {
+  requireRecord();
+  const request = { id: state.key, ...readCutoverRequest() };
+  if (!request.key_flows.length) throw new Error('请至少勾选一条必须继续承载的关键流。');
+  const result = await post('/api/cutover', request);
+  drawCutoverResult(result);
+  return result;
+}
+
+function announceCutover(result) {
+  notice(result.feasible
+    ? `顺序规划完成：最优顺序累计换口 ${result.best.cost} 次。`
+    : '该计划不存在全程安全的合规顺序，已给出封死状态分类。', !result.feasible);
+}
+
+async function loadCutoverDemo(captureName, planName, label) {
+  const captureResponse = await fetch(`/examples/${captureName}.json`);
+  if (!captureResponse.ok) throw new Error('演示录制无法读取。');
+  const imported = await upload('/api/captures', await captureResponse.blob());
+  await refreshCaptures();
+  await openCapture(imported.id);
+  const plan = await get(`/examples/${planName}.json`);
+  if (state.key !== imported.id) return;
+  fillCutoverPlan(state.record, plan);
+  pane('cutover');
+  const result = await runCutover();
+  notice(`${label}已载入并完成试算：${result.feasible
+    ? `最优顺序累计换口 ${result.best.cost} 次。`
+    : '所有合规顺序均无法安全完成，分类见结果区。'}`, !result.feasible);
+}
+
+find('cutover-demo-key').addEventListener('click', action(() =>
+  loadCutoverDemo('cutover-key', 'cutover-key-plan', '双端键切换对照演示')));
+find('cutover-demo-deadlock').addEventListener('click', action(() =>
+  loadCutoverDemo('cutover-deadlock', 'cutover-deadlock-plan', '全序不可行演示')));
+
+find('cutover-form').addEventListener('submit', action(async (event) => {
+  event.preventDefault();
+  announceCutover(await runCutover());
 }));
 find('receipt-file').addEventListener('change', action(async (event) => {
   const [file] = event.target.files;

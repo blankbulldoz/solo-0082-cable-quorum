@@ -1,0 +1,79 @@
+{
+  "tick": 0,
+  "min_links": 2,
+  "hash": {
+    "west": "l4",
+    "east": "l3"
+  },
+  "key_flows": [
+    "dl-feed-1",
+    "dl-feed-2",
+    "dl-feed-3",
+    "dl-guard"
+  ],
+  "actions": [
+    {
+      "id": "w1-rekey",
+      "side": "west",
+      "port": "w1",
+      "op": "set_key",
+      "key": 31,
+      "peer_key": 32,
+      "label": "西端 w1 聚合键 10→31，对端键声明 20→32"
+    },
+    {
+      "id": "e1-rekey",
+      "side": "east",
+      "port": "e1",
+      "op": "set_key",
+      "key": 32,
+      "peer_key": 31,
+      "after": [
+        "w1-rekey"
+      ],
+      "label": "东端 e1 聚合键 20→32，对端键声明 10→31"
+    },
+    {
+      "id": "w2-rekey",
+      "side": "west",
+      "port": "w2",
+      "op": "set_key",
+      "key": 31,
+      "peer_key": 32,
+      "label": "西端 w2 聚合键 10→31，对端键声明 20→32"
+    },
+    {
+      "id": "e2-rekey",
+      "side": "east",
+      "port": "e2",
+      "op": "set_key",
+      "key": 32,
+      "peer_key": 31,
+      "after": [
+        "w2-rekey"
+      ],
+      "label": "东端 e2 聚合键 20→32，对端键声明 10→31"
+    },
+    {
+      "id": "w3-rekey",
+      "side": "west",
+      "port": "w3",
+      "op": "set_key",
+      "key": 31,
+      "peer_key": 32,
+      "label": "西端 w3 聚合键 10→31，对端键声明 20→32"
+    },
+    {
+      "id": "e3-rekey",
+      "side": "east",
+      "port": "e3",
+      "op": "set_key",
+      "key": 32,
+      "peer_key": 31,
+      "after": [
+        "w3-rekey"
+      ],
+      "label": "东端 e3 聚合键 20→32，对端键声明 10→31"
+    }
+  ]
+}

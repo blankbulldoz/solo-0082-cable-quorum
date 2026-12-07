@@ -69,6 +69,20 @@
       ]
     },
     {
+      "id": "cutover-planner",
+      "responsibility": "冻结时刻上的双端动作拓扑序搜索、逐前缀承载安全、最少换口裁决与不可行分类",
+      "paths": [
+        "cablequorum/cutover.py",
+        "cablequorum/cutover_demo.py",
+        "web/cutover-panel.js",
+        "web/cutover.css",
+        "examples/cutover-key.json",
+        "examples/cutover-key-plan.json",
+        "examples/cutover-deadlock.json",
+        "examples/cutover-deadlock-plan.json"
+      ]
+    },
+    {
       "id": "archive",
       "responsibility": "稳定身份、SQL 写入、交接封存和复验",
       "paths": [
@@ -243,6 +257,30 @@
       "verification": "python3 -m cablequorum.verify trial"
     },
     {
+      "id": "cutover-order",
+      "name": "双端分开下发的切换顺序规划",
+      "entry": "POST /api/cutover",
+      "module_ids": [
+        "http",
+        "cutover-planner",
+        "qualification",
+        "election",
+        "direction",
+        "workbench",
+        "browser"
+      ],
+      "steps": [
+        "选定交接时刻并冻结该刻双端观测",
+        "录入单端端口动作、先后依赖与关键流",
+        "枚举合规拓扑序并逐前缀复算配对、获选组和方向流",
+        "按最少累计关键流换口给出稳定最优序与逐步证据",
+        "不可行时汇总封死类别、失败签名和死锁前沿"
+      ],
+      "success": "键切换演示中同首尾的逐对序安全（换口 6 最优）而先西后东序中途 no_group",
+      "failure": "全序不可行演示的 90 个合规序均被键冲突与出口超额封死",
+      "verification": "python3 -m cablequorum.verify cutover"
+    },
+    {
       "id": "seal",
       "name": "封存转换可复算证据",
       "entry": "POST /api/seal、GET /api/receipts/<id>",
@@ -310,7 +348,10 @@
       "方向哈希及出口负载投影",
       "同端口同代计数窗口",
       "半开检修叠加和双侧比较",
-      "交接件独立复算与原子接收"
+      "交接件独立复算与原子接收",
+      "冻结时刻动作叠加与拓扑序子集动态规划",
+      "累计关键流换口代价与字典序稳定裁决",
+      "全序不可行的失败签名与死锁前沿分类"
     ]
   }
 }
