@@ -1,0 +1,594 @@
+{
+  "format": 1,
+  "kind": "cable-quorum-approval-case",
+  "title": "三号配线柜 · 三路共享供电断电审批",
+  "description": "三路供电域、两份仍可能为真的配线记录（现场标签 07-A / 07-B）的检修审批演示。",
+  "capture": {
+    "format": 1,
+    "title": "三号柜 · 审批时段流量录制（0–30 秒）",
+    "horizon": 30,
+    "systems": {
+      "west": "cab-west-03",
+      "east": "cab-east-03"
+    },
+    "ports": [
+      {
+        "side": "west",
+        "port": "w1"
+      },
+      {
+        "side": "west",
+        "port": "w2"
+      },
+      {
+        "side": "west",
+        "port": "w3"
+      },
+      {
+        "side": "west",
+        "port": "w4"
+      },
+      {
+        "side": "west",
+        "port": "w5"
+      },
+      {
+        "side": "west",
+        "port": "w6"
+      },
+      {
+        "side": "west",
+        "port": "w7"
+      },
+      {
+        "side": "east",
+        "port": "e1"
+      },
+      {
+        "side": "east",
+        "port": "e2"
+      },
+      {
+        "side": "east",
+        "port": "e3"
+      },
+      {
+        "side": "east",
+        "port": "e4"
+      },
+      {
+        "side": "east",
+        "port": "e5"
+      },
+      {
+        "side": "east",
+        "port": "e6"
+      },
+      {
+        "side": "east",
+        "port": "e7"
+      }
+    ],
+    "min_links": 2,
+    "hash": {
+      "west": "l4",
+      "east": "l3"
+    },
+    "observations": [
+      {
+        "tick": 0,
+        "side": "west",
+        "port": "w1",
+        "carrier": true,
+        "sync": true,
+        "collect": true,
+        "distribute": true,
+        "speed": 2000,
+        "key": 17,
+        "peer_system": "cab-east-03",
+        "peer_port": "e1",
+        "peer_key": 27
+      },
+      {
+        "tick": 0,
+        "side": "east",
+        "port": "e1",
+        "carrier": true,
+        "sync": true,
+        "collect": true,
+        "distribute": true,
+        "speed": 2000,
+        "key": 27,
+        "peer_system": "cab-west-03",
+        "peer_port": "w1",
+        "peer_key": 17
+      },
+      {
+        "tick": 0,
+        "side": "west",
+        "port": "w2",
+        "carrier": true,
+        "sync": true,
+        "collect": true,
+        "distribute": true,
+        "speed": 2000,
+        "key": 17,
+        "peer_system": "cab-east-03",
+        "peer_port": "e2",
+        "peer_key": 27
+      },
+      {
+        "tick": 0,
+        "side": "east",
+        "port": "e2",
+        "carrier": true,
+        "sync": true,
+        "collect": true,
+        "distribute": true,
+        "speed": 2000,
+        "key": 27,
+        "peer_system": "cab-west-03",
+        "peer_port": "w2",
+        "peer_key": 17
+      },
+      {
+        "tick": 0,
+        "side": "west",
+        "port": "w3",
+        "carrier": true,
+        "sync": true,
+        "collect": true,
+        "distribute": true,
+        "speed": 2000,
+        "key": 17,
+        "peer_system": "cab-east-03",
+        "peer_port": "e3",
+        "peer_key": 27
+      },
+      {
+        "tick": 0,
+        "side": "east",
+        "port": "e3",
+        "carrier": true,
+        "sync": true,
+        "collect": true,
+        "distribute": true,
+        "speed": 2000,
+        "key": 27,
+        "peer_system": "cab-west-03",
+        "peer_port": "w3",
+        "peer_key": 17
+      },
+      {
+        "tick": 0,
+        "side": "west",
+        "port": "w4",
+        "carrier": true,
+        "sync": true,
+        "collect": true,
+        "distribute": true,
+        "speed": 1000,
+        "key": 18,
+        "peer_system": "cab-east-03",
+        "peer_port": "e4",
+        "peer_key": 28
+      },
+      {
+        "tick": 0,
+        "side": "east",
+        "port": "e4",
+        "carrier": true,
+        "sync": true,
+        "collect": true,
+        "distribute": true,
+        "speed": 1000,
+        "key": 28,
+        "peer_system": "cab-west-03",
+        "peer_port": "w4",
+        "peer_key": 18
+      },
+      {
+        "tick": 0,
+        "side": "west",
+        "port": "w5",
+        "carrier": true,
+        "sync": true,
+        "collect": true,
+        "distribute": true,
+        "speed": 1000,
+        "key": 18,
+        "peer_system": "cab-east-03",
+        "peer_port": "e5",
+        "peer_key": 28
+      },
+      {
+        "tick": 0,
+        "side": "east",
+        "port": "e5",
+        "carrier": true,
+        "sync": true,
+        "collect": true,
+        "distribute": true,
+        "speed": 1000,
+        "key": 28,
+        "peer_system": "cab-west-03",
+        "peer_port": "w5",
+        "peer_key": 18
+      },
+      {
+        "tick": 0,
+        "side": "west",
+        "port": "w6",
+        "carrier": true,
+        "sync": true,
+        "collect": true,
+        "distribute": true,
+        "speed": 1000,
+        "key": 18,
+        "peer_system": "cab-east-03",
+        "peer_port": "e6",
+        "peer_key": 28
+      },
+      {
+        "tick": 0,
+        "side": "east",
+        "port": "e6",
+        "carrier": true,
+        "sync": true,
+        "collect": true,
+        "distribute": true,
+        "speed": 1000,
+        "key": 28,
+        "peer_system": "cab-west-03",
+        "peer_port": "w6",
+        "peer_key": 18
+      },
+      {
+        "tick": 0,
+        "side": "west",
+        "port": "w7",
+        "carrier": true,
+        "sync": true,
+        "collect": true,
+        "distribute": true,
+        "speed": 1000,
+        "key": 18,
+        "peer_system": "cab-east-03",
+        "peer_port": "e7",
+        "peer_key": 28
+      },
+      {
+        "tick": 0,
+        "side": "east",
+        "port": "e7",
+        "carrier": true,
+        "sync": true,
+        "collect": true,
+        "distribute": true,
+        "speed": 1000,
+        "key": 28,
+        "peer_system": "cab-west-03",
+        "peer_port": "w7",
+        "peer_key": 18
+      }
+    ],
+    "flows": [
+      {
+        "id": "guard-core",
+        "side": "west",
+        "start": 0,
+        "end": 30,
+        "rate": 700,
+        "src": "10.10.0.1",
+        "dst": "10.20.0.2",
+        "sport": 10000,
+        "dport": 443,
+        "protocol": "tcp",
+        "src_mac": "02:00:00:00:00:01",
+        "dst_mac": "02:00:00:00:00:02"
+      },
+      {
+        "id": "guard-pulse",
+        "side": "west",
+        "start": 0,
+        "end": 30,
+        "rate": 700,
+        "src": "10.10.0.1",
+        "dst": "10.20.0.2",
+        "sport": 10002,
+        "dport": 8443,
+        "protocol": "tcp",
+        "src_mac": "02:00:00:00:00:01",
+        "dst_mac": "02:00:00:00:00:02"
+      },
+      {
+        "id": "guard-peak",
+        "side": "west",
+        "start": 8,
+        "end": 30,
+        "rate": 700,
+        "src": "10.10.0.1",
+        "dst": "10.20.0.2",
+        "sport": 10001,
+        "dport": 8080,
+        "protocol": "tcp",
+        "src_mac": "02:00:00:00:00:01",
+        "dst_mac": "02:00:00:00:00:02"
+      },
+      {
+        "id": "bg-other",
+        "side": "west",
+        "start": 0,
+        "end": 30,
+        "rate": 120,
+        "src": "10.10.0.1",
+        "dst": "10.20.0.2",
+        "sport": 10000,
+        "dport": 161,
+        "protocol": "tcp",
+        "src_mac": "02:00:00:00:00:01",
+        "dst_mac": "02:00:00:00:00:02"
+      },
+      {
+        "id": "guard-east",
+        "side": "east",
+        "start": 2,
+        "end": 30,
+        "rate": 480,
+        "src": "10.20.0.2",
+        "dst": "10.10.0.1",
+        "sport": 443,
+        "dport": 12000,
+        "protocol": "tcp",
+        "src_mac": "02:00:00:00:00:01",
+        "dst_mac": "02:00:00:00:00:02"
+      }
+    ],
+    "counters": []
+  },
+  "application": {
+    "title": "三号配线柜 · 三路共享供电断电审批",
+    "window": {
+      "start": 0,
+      "end": 30
+    },
+    "protected": [
+      "guard-core",
+      "guard-pulse",
+      "guard-peak",
+      "guard-east"
+    ],
+    "domains": [
+      {
+        "id": "A",
+        "name": "A 路共享供电（柜左 PDU）",
+        "label": "PDU-A-01",
+        "ports": [
+          {
+            "side": "west",
+            "port": "w1"
+          },
+          {
+            "side": "east",
+            "port": "e1"
+          }
+        ]
+      },
+      {
+        "id": "B",
+        "name": "B 路共享供电（柜中 PDU）",
+        "label": "PDU-B-02",
+        "ports": [
+          {
+            "side": "west",
+            "port": "w2"
+          },
+          {
+            "side": "east",
+            "port": "e2"
+          },
+          {
+            "side": "west",
+            "port": "w5"
+          },
+          {
+            "side": "east",
+            "port": "e5"
+          }
+        ]
+      },
+      {
+        "id": "C",
+        "name": "C 路共享供电（柜右 PDU）",
+        "label": "PDU-C-03",
+        "ports": [
+          {
+            "side": "west",
+            "port": "w5"
+          },
+          {
+            "side": "east",
+            "port": "e5"
+          },
+          {
+            "side": "west",
+            "port": "w6"
+          },
+          {
+            "side": "east",
+            "port": "e6"
+          }
+        ]
+      }
+    ],
+    "wiring_records": [
+      {
+        "id": "WR-JIA",
+        "title": "接线记录甲 · 换线前归档",
+        "tag": "07-A",
+        "description": "主组 17:27 为 3 条 2G 链路 w1–w3；候补组 18:28 为 4 条 1G 链路 w4–w7。",
+        "links": [
+          {
+            "west": "w1",
+            "east": "e1",
+            "west_key": 17,
+            "east_key": 27,
+            "speed": 2000
+          },
+          {
+            "west": "w2",
+            "east": "e2",
+            "west_key": 17,
+            "east_key": 27,
+            "speed": 2000
+          },
+          {
+            "west": "w3",
+            "east": "e3",
+            "west_key": 17,
+            "east_key": 27,
+            "speed": 2000
+          },
+          {
+            "west": "w4",
+            "east": "e4",
+            "west_key": 18,
+            "east_key": 28,
+            "speed": 1000
+          },
+          {
+            "west": "w5",
+            "east": "e5",
+            "west_key": 18,
+            "east_key": 28,
+            "speed": 1000
+          },
+          {
+            "west": "w6",
+            "east": "e6",
+            "west_key": 18,
+            "east_key": 28,
+            "speed": 1000
+          },
+          {
+            "west": "w7",
+            "east": "e7",
+            "west_key": 18,
+            "east_key": 28,
+            "speed": 1000
+          }
+        ]
+      },
+      {
+        "id": "WR-YI",
+        "title": "接线记录乙 · 换线后留存",
+        "tag": "07-B",
+        "description": "改配后 w4 并入 17:27 主组（4 条 2G），18:28 剩 w5–w7 三条 1G；w5/e5 同时登记在 B、C 两个供电域（重叠覆盖）。",
+        "links": [
+          {
+            "west": "w1",
+            "east": "e1",
+            "west_key": 17,
+            "east_key": 27,
+            "speed": 2000
+          },
+          {
+            "west": "w2",
+            "east": "e2",
+            "west_key": 17,
+            "east_key": 27,
+            "speed": 2000
+          },
+          {
+            "west": "w3",
+            "east": "e3",
+            "west_key": 17,
+            "east_key": 27,
+            "speed": 2000
+          },
+          {
+            "west": "w4",
+            "east": "e4",
+            "west_key": 17,
+            "east_key": 27,
+            "speed": 2000
+          },
+          {
+            "west": "w5",
+            "east": "e5",
+            "west_key": 18,
+            "east_key": 28,
+            "speed": 1000
+          },
+          {
+            "west": "w6",
+            "east": "e6",
+            "west_key": 18,
+            "east_key": 28,
+            "speed": 1000
+          },
+          {
+            "west": "w7",
+            "east": "e7",
+            "west_key": 18,
+            "east_key": 28,
+            "speed": 1000
+          }
+        ]
+      }
+    ],
+    "combinations": [
+      {
+        "id": "REQ-01",
+        "domains": []
+      },
+      {
+        "id": "REQ-02",
+        "domains": [
+          "A"
+        ]
+      },
+      {
+        "id": "REQ-03",
+        "domains": [
+          "B"
+        ]
+      },
+      {
+        "id": "REQ-04",
+        "domains": [
+          "C"
+        ]
+      },
+      {
+        "id": "REQ-05",
+        "domains": [
+          "A",
+          "B"
+        ]
+      },
+      {
+        "id": "REQ-06",
+        "domains": [
+          "A",
+          "C"
+        ]
+      },
+      {
+        "id": "REQ-07",
+        "domains": [
+          "B",
+          "C"
+        ]
+      },
+      {
+        "id": "REQ-08",
+        "domains": [
+          "A",
+          "B",
+          "C"
+        ]
+      }
+    ]
+  }
+}

@@ -7,6 +7,7 @@ import { drawLoads } from './load-panel.js';
 import { addWindow, populatePlan, readPlan } from './plan-editor.js';
 import { drawTimeline } from './timeline.js';
 import { drawPorts } from './topology.js';
+import { initApproval } from './approval-panel.js';
 
 const state = { key: null, record: null, ticks: [], tick: null, trial: null, open: 0, seek: 0, edit: 0 };
 
@@ -182,3 +183,4 @@ find('receipt-file').addEventListener('change', action(async (event) => {
 }));
 
 action(refreshCaptures)();
+initApproval();

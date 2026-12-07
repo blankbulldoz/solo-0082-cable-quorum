@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="/web/core.css">
   <link rel="stylesheet" href="/web/workbench.css">
   <link rel="stylesheet" href="/web/evidence.css">
+  <link rel="stylesheet" href="/web/approval.css">
   <script type="module" src="/web/app.js"></script>
 </head>
 <body>
@@ -16,6 +17,7 @@
       <nav aria-label="工作区">
         <button type="button" data-pane="overview" aria-current="page">端口复核</button>
         <button type="button" data-pane="trial">检修试算</button>
+        <button type="button" data-pane="approval">检修审批</button>
         <button type="button" data-pane="handoff">交接件</button>
       </nav>
       <label class="button import-button">导入录制<input type="file" id="capture-file" accept=".json,application/json"></label>
@@ -81,6 +83,39 @@
         <section class="surface trial-result">
           <div class="section-head"><h2>承载与分流变化</h2><button type="button" id="seal" disabled>封存本次试算</button></div>
           <div id="trial-result"><p class="muted">填写候选后计算，逐个边界查看对照。</p></div>
+        </section>
+      </div>
+    </section>
+    <section id="approval" class="pane" hidden aria-label="检修审批">
+      <div class="approval-intro surface">
+        <div>
+          <h2>供电域掉电组合审批</h2>
+          <p class="muted">从录制选取时间窗与必须保住的流，登记供电域覆盖端口（允许重叠），录入本批断电组合；逐份接线记录试算，凭现场标签值确认唯一配线真本。</p>
+        </div>
+        <div class="approval-actions">
+          <button type="button" id="approval-demo" class="primary">载入三路供电演示</button>
+          <button type="button" id="approval-reset">恢复演示单</button>
+          <button type="button" id="approval-seal" disabled>封存本次裁决</button>
+          <a id="approval-download" class="button" hidden download="approval-verdict.json">下载裁决 JSON</a>
+        </div>
+      </div>
+      <p id="approval-status" class="notice" role="status" hidden></p>
+      <div class="approval-grid">
+        <form id="approval-form" class="surface approval-editor">
+          <div class="section-head"><h2>审批申请单</h2><span class="muted unit" id="approval-case-title">未载入</span></div>
+          <div id="approval-editor-body"><p class="muted">点击「载入三路供电演示」开始；也可在此登记自己的供电域、接线记录与组合。</p></div>
+          <div class="approval-run-row">
+            <button type="submit" class="primary">试算整批组合</button>
+            <label class="tag-check">现场标签值
+              <input id="approval-tag" type="text" placeholder="如 07-A" autocomplete="off">
+            </label>
+            <button type="button" id="approval-tag-run">按标签复核</button>
+            <button type="button" id="approval-tag-clear" class="text-button">清除标签</button>
+          </div>
+        </form>
+        <section class="surface approval-result" aria-label="审批裁决">
+          <div class="section-head"><h2>放行结论与逐项复核</h2><span id="approval-summary" class="muted"></span></div>
+          <div id="approval-result"><p class="muted">试算结果将按组合列出直接放行、标签核验后放行与不予放行，并给出首个失守刻、获选组、方向出口和现场供电域。</p></div>
         </section>
       </div>
     </section>

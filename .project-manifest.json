@@ -69,6 +69,18 @@
       ]
     },
     {
+      "id": "approval",
+      "responsibility": "供电域重叠覆盖、多份接线记录与标签、整批断电组合审批、最小失守与加断恢复见证",
+      "paths": [
+        "cablequorum/approval.py",
+        "cablequorum/routes.py",
+        "cablequorum/service.py",
+        "web/approval-panel.js",
+        "web/approval.css",
+        "examples/approval-case.json"
+      ]
+    },
+    {
       "id": "archive",
       "responsibility": "稳定身份、SQL 写入、交接封存和复验",
       "paths": [
@@ -298,6 +310,27 @@
       "success": "导出可定位候补组接管后的出口",
       "failure": "不存在的录制标识拒绝导出",
       "verification": "python3 -m cablequorum.verify export"
+    },
+    {
+      "id": "approval",
+      "name": "供电域断电组合检修审批",
+      "entry": "GET /api/approval/demo、POST /api/approval/evaluate、POST /api/approval/seal",
+      "module_ids": [
+        "http",
+        "approval",
+        "workbench",
+        "browser"
+      ],
+      "steps": [
+        "从录制选取时间窗和必须保住的流，登记供电域覆盖端口（允许重叠）",
+        "维护两份仍可能为真的接线记录及其现场标签值，录入本批断电组合",
+        "逐份接线记录、逐组合按秒投影选举与分流，产出许可分类和失守证据",
+        "按真子集核验标记最小失守，仅对已核超集给出加断一路恢复见证",
+        "输入现场标签后把条件许可收敛为该记录下的确定性放行或否决"
+      ],
+      "success": "演示单中 ∅ 与 C 直接放行，A/B 凭标签 07-B、A+B 凭标签 07-A 放行，A+B+C 否决；A 在 07-A 下第 8 秒 west:w2 过额，加断 B 切到 18:28 候补组恢复",
+      "failure": "未知端口、重复组合或与所有接线标签不一致均拒绝且不留裁决",
+      "verification": "python3 -m cablequorum.verify approval"
     }
   ],
   "complexity": {
