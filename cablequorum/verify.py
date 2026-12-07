@@ -163,7 +163,121 @@ def export(probe):
     probe.request('/api/export?id=absent', status=404)
 
 
-CHECKS = {fn.__name__: fn for fn in (intake, reopen, pairing, election, timeline, load, counters, trial, seal, handoff, export)}
+def commitment(probe):
+    from .commitment import choose, load_example_result
+
+    capture = example('keyflow')
+    key = probe.request('/api/captures', capture)['id']
+    doc = example('keyflow-choice')
+    doc['id'] = key
+    result = probe.request('/api/commitment', doc)
+
+    bandwidth = result['selection']['bandwidth']
+    named = result['selection']['named']
+    assert bandwidth['group_id'] == '12:22:1000' and bandwidth['score'] == 900
+    assert named['group_id'] == '11:21:1000' and named['score'] == 3
+    assert result['contrast']['same_choice'] is False
+
+    groups = {group['id']: group for group in result['groups']}
+    assert [group['id'] for group in result['groups']] == [
+        '12:22:1000', '11:21:1000', '13:23:1000']
+    assert groups['13:23:1000']['eligible'] is False
+    assert groups['13:23:1000']['ineligible_reason'] == 'below_min'
+    assert all(row['group_id'] != '13:23:1000' for row in bandwidth['ranking'])
+    assert all(row['group_id'] != '13:23:1000' for row in named['ranking'])
+
+    overturn = result['contrast']['overturn']
+    assert overturn['scenario_id'] == 'load-peak'
+    assert overturn['side'] == 'east' and overturn['port'] == 'kb-e2'
+    assert overturn['flow_id'] == 'ne-2' and overturn['excess'] == 50
+    assert any(co['id'] == 'op-e' and co['rate'] == 750 for co in overturn['co_flows'])
+
+    group_a = groups['11:21:1000']
+    binding = next(row for row in group_a['bandwidth']['per_scenario']
+                   if row['scenario_id'] == 'load-peak')
+    assert binding['critical_served'] == 400 and binding['critical_failed_rate'] == 500
+    trace = binding['failures'][0]
+    assert trace['side'] == 'west' and trace['port'] == 'ka-w1'
+    assert trace['flow_id'] == 'cw-b' and trace['excess'] == 100
+    assert any(co['id'] == 'op-w' for co in trace['co_flows'])
+
+    for group in result['groups']:
+        for projection in group['projections']:
+            for link in projection['links']:
+                on_port = [v for v in projection['flows']
+                           if v['side'] == link['side'] and v['port'] == link['port']]
+                assert link['rate'] == sum(v['rate'] for v in on_port)
+                assert link['excess'] == max(0, link['rate'] - link['capacity'])
+            for verdict in projection['flows']:
+                if verdict['port'] is not None:
+                    assert verdict['pass'] == (verdict['excess'] == 0)
+
+    b_named = {row['id']: row for row in groups['12:22:1000']['named']['flows']}
+    assert b_named['ne-2']['guaranteed'] is False
+    assert {item['scenario_id'] for item in b_named['ne-2']['appearances']} == {
+        'load-day', 'load-peak'}
+    assert all(row['guaranteed'] for row in groups['11:21:1000']['named']['flows'])
+    assert result['context']['current_group'] == '12:22:1000'
+
+    csv_text = probe.request('/api/commitment/export', doc)
+    exported = list(csv.DictReader(StringIO(csv_text)))
+    assert exported and 'overturn' not in csv_text
+    assert any(row['group_id'] == '12:22:1000'
+               and row['scenario_id'] == 'load-peak' and row['flow_id'] == 'ne-2'
+               and row['verdict'] == 'fail' and row['egress_port'] == 'kb-e2'
+               and row['excess_mbps'] == '50' for row in exported)
+    assert any(row['group_id'] == '13:23:1000' and row['below_min_gate'] == 'true'
+               for row in exported)
+    assert any(row['roles'] == 'critical;named' and row['flow_id'] == 'cw-a' for row in exported)
+
+    probe.request('/api/commitment', {'id': 'absent', 'at': 0, 'plan': doc['plan'],
+                                      'critical': doc['critical'], 'named': doc['named'],
+                                      'scenarios': doc['scenarios']}, 404)
+    bad_plan = deepcopy(doc)
+    bad_plan['plan']['disabled'] = [{'side': 'west', 'port': 'ghost', 'start': 0, 'end': 5}]
+    probe.request('/api/commitment', bad_plan, 400)
+    bad_scenarios = deepcopy(doc)
+    bad_scenarios['scenarios'] = []
+    probe.request('/api/commitment', bad_scenarios, 400)
+    probe.request('/api/commitment', {'scenarios': doc['scenarios']}, 400)
+
+    at_ten = deepcopy(doc)
+    at_ten['at'] = 10
+    r10 = probe.request('/api/commitment', at_ten)
+    assert r10['context']['current_group'] == '11:21:1000'
+    assert probe.request(f'/api/frame?id={key}&tick=10')['aggregate']['selected']['id'] == '11:21:1000'
+    assert probe.request(f'/api/frame?id={key}&tick=0')['aggregate']['selected']['id'] == '12:22:1000'
+    # 第 10 秒 kb-w3 中断后 A/B 同为 2 成员、投影同分：并列保留基线当前组 A
+    assert r10['selection']['bandwidth']['group_id'] == '11:21:1000'
+    assert r10['selection']['bandwidth']['tie_rule'] == 'current_continuity'
+    assert r10['selection']['named']['tie_rule'] == 'current_continuity'
+    active = {flow['id'] for flow in probe.request(f'/api/loads?id={key}&tick=21')['flows']}
+    capture_flow_ids = {flow['id'] for flow in capture['flows']}
+    assert {'cw-b', 'ne-2', 'audit-west'} <= capture_flow_ids
+    assert 'cw-b' not in active and 'ne-2' not in active and 'cw-a' in active
+
+    def ev(group_id, rank, bandwidth_score=0, named_score=0, eligible=True):
+        return {'id': group_id, 'rank': rank, 'eligible': eligible,
+                'bandwidth': {'score': bandwidth_score}, 'named': {'score': named_score}}
+
+    ranked = choose([ev('cap', 0, bandwidth_score=100), ev('crit', 1, named_score=3)],
+                    'named', 'cap')
+    assert ranked['group_id'] == 'crit' and ranked['tie_rule'] == 'unique_top'
+    tied_current = choose([ev('g1', 0, 100), ev('gcur', 1, 100)], 'bandwidth', 'gcur')
+    assert tied_current['group_id'] == 'gcur' and tied_current['tie_rule'] == 'current_continuity'
+    tied_order = choose([ev('g1', 0, 100), ev('g2', 1, 100), ev('gcur', 2, 50)],
+                       'bandwidth', 'gcur')
+    assert tied_order['group_id'] == 'g1' and tied_order['tie_rule'] == 'existing_order'
+    excluded = choose([ev('bad', 0, 999, eligible=False), ev('ok', 1, 100)],
+                      'bandwidth', 'bad')
+    assert excluded['group_id'] == 'ok'
+
+    _record, _document, demo = load_example_result()
+    assert demo['selection']['bandwidth']['group_id'] == '12:22:1000'
+    assert demo['selection']['named']['group_id'] == '11:21:1000'
+
+
+CHECKS = {fn.__name__: fn for fn in (intake, reopen, pairing, election, timeline, load, counters, trial, seal, handoff, export, commitment)}
 
 
 def main():

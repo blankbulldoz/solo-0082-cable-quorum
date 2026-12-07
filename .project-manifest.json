@@ -69,6 +69,15 @@
       ]
     },
     {
+      "id": "commitment",
+      "responsibility": "多份同时负载下的带宽/点名承诺选组、哈希落点追踪与明细导出",
+      "paths": [
+        "cablequorum/commitment.py",
+        "web/commitment-panel.js",
+        "web/commitment.css"
+      ]
+    },
+    {
       "id": "archive",
       "responsibility": "稳定身份、SQL 写入、交接封存和复验",
       "paths": [
@@ -298,6 +307,30 @@
       "success": "导出可定位候补组接管后的出口",
       "failure": "不存在的录制标识拒绝导出",
       "verification": "python3 -m cablequorum.verify export"
+    },
+    {
+      "id": "commitment",
+      "name": "按带宽承诺与点名承诺比较候选组",
+      "entry": "POST /api/commitment、POST /api/commitment/export",
+      "module_ids": [
+        "commitment",
+        "election",
+        "direction",
+        "trial",
+        "workbench",
+        "browser"
+      ],
+      "steps": [
+        "规范化同一检修时段的多份同时负载、两类承诺清单与计划边界",
+        "复用双端配对、成员门槛和发送端哈希内核，逐组逐负载归集方向出口",
+        "带宽承诺取任一份负载下关键流通过速率的最小值作为保底",
+        "点名承诺最大化在其出现的每份负载都通过的指定流条数",
+        "最高分并列时保留基线当前仍合格的组，否则沿用容量稳定排序",
+        "输出组×负载×流的失守证据并可导出 CSV 与证据 JSON"
+      ],
+      "success": "同一份检修输入下两种承诺选出不同组，且能追到推翻证据的负载与方向",
+      "failure": "低于成员门槛的组不可接管；非法负载、未知录制或未登记限用端口拒绝请求",
+      "verification": "python3 -m cablequorum.verify commitment"
     }
   ],
   "complexity": {
@@ -310,7 +343,8 @@
       "方向哈希及出口负载投影",
       "同端口同代计数窗口",
       "半开检修叠加和双侧比较",
-      "交接件独立复算与原子接收"
+      "交接件独立复算与原子接收",
+      "多负载承诺打分与同分延续裁决"
     ]
   }
 }

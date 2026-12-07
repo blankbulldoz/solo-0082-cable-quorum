@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="/web/core.css">
   <link rel="stylesheet" href="/web/workbench.css">
   <link rel="stylesheet" href="/web/evidence.css">
+  <link rel="stylesheet" href="/web/commitment.css">
   <script type="module" src="/web/app.js"></script>
 </head>
 <body>
@@ -16,6 +17,7 @@
       <nav aria-label="工作区">
         <button type="button" data-pane="overview" aria-current="page">端口复核</button>
         <button type="button" data-pane="trial">检修试算</button>
+        <button type="button" data-pane="commitment">关键流选组</button>
         <button type="button" data-pane="handoff">交接件</button>
       </nav>
       <label class="button import-button">导入录制<input type="file" id="capture-file" accept=".json,application/json"></label>
@@ -81,6 +83,53 @@
         <section class="surface trial-result">
           <div class="section-head"><h2>承载与分流变化</h2><button type="button" id="seal" disabled>封存本次试算</button></div>
           <div id="trial-result"><p class="muted">填写候选后计算，逐个边界查看对照。</p></div>
+        </section>
+      </div>
+    </section>
+    <section id="commitment" class="pane" hidden aria-label="关键流优先选组">
+      <div class="cm-grid">
+        <form id="cm-form" class="surface cm-editor">
+          <div class="section-head">
+            <h2>多负载承诺选组</h2>
+            <div class="row-actions">
+              <button type="button" id="cm-demo" class="text-button">装入分歧示例</button>
+              <label class="button">导入选组 JSON<input type="file" id="cm-file" accept=".json,application/json"></label>
+            </div>
+          </div>
+          <p class="cm-hint">为同一检修时段提交多份可能的同时负载；候选组按现有容量序排列，新策略按承诺打分。出口仍按发送端哈希，普通流造成同口过额也算关键流失守，低于成员门槛的组不可接管。</p>
+          <div class="cm-fields">
+            <label>复核时刻（秒）<select id="cm-tick"></select></label>
+            <label>最少成员数<input id="cm-min" type="number" min="1" max="32" value="2" required></label>
+            <label>西端哈希<select id="cm-hash-west">
+              <option value="l2">二层</option><option value="l3">三层</option><option value="l4">四层</option>
+            </select></label>
+            <label>东端哈希<select id="cm-hash-east">
+              <option value="l2">二层</option><option value="l3">三层</option><option value="l4">四层</option>
+            </select></label>
+          </div>
+          <div class="section-head line"><h3>两种承诺的指定流</h3></div>
+          <div class="cm-fields cm-commit-fields">
+            <label>带宽关键流（逗号分隔）<input id="cm-critical" type="text" placeholder="cw-a, cw-b" list="cm-flow-options"></label>
+            <label>点名关键流（逗号分隔）<input id="cm-named" type="text" placeholder="cw-a, ne-1, ne-2" list="cm-flow-options"></label>
+            <label>带宽目标 Mbps（可选）<input id="cm-target" type="number" min="0" step="1" placeholder="如 900"></label>
+          </div>
+          <datalist id="cm-flow-options"></datalist>
+          <div class="section-head line"><h3>限用区间（可选）</h3><button type="button" id="cm-add-window" class="text-button">添加区间</button></div>
+          <div id="cm-windows"></div>
+          <div class="section-head line"><h3>可能负载份</h3><button type="button" id="cm-add-scenario" class="text-button">添加负载份</button></div>
+          <div id="cm-scenarios" class="cm-scenarios"></div>
+          <p id="cm-notice" class="cm-notice" role="status" hidden></p>
+          <button type="submit" class="primary cm-run">比较两种承诺并选组</button>
+        </form>
+        <section class="surface cm-result">
+          <div class="section-head">
+            <h2>候选组比较与选组</h2>
+            <div class="row-actions">
+              <button type="button" id="cm-export" disabled>导出明细 CSV</button>
+              <button type="button" id="cm-download" disabled>下载证据 JSON</button>
+            </div>
+          </div>
+          <div id="cm-result-body"><p class="muted">点击「装入分歧示例」查看同一输入下两种承诺选出不同组的完整追踪，或自行填写负载后计算。</p></div>
         </section>
       </div>
     </section>

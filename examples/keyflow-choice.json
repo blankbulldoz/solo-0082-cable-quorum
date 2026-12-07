@@ -1,0 +1,88 @@
+{
+  "title": "同一份检修输入 · 带宽承诺与点名承诺的分歧示例",
+  "note": "配合 examples/keyflow.json 使用：第 0 秒候选组为 3 成员的 12:22:1000（容量 3000，基线当前组）、2 成员的 11:21:1000（容量 2000）和单成员的 13:23:1000（低于 min_links=2，不可接管）。两份负载下：带宽承诺保底分别为 B=900、A=400 Mbps，故选 12:22:1000；点名承诺 A 保住 3/3、B 只保住 2/3（load-peak 东端 kb-e2 上 ne-2 与普通流 op-e 同口 1050>1000），故选 11:21:1000。推翻带宽优先组点名承诺的证据可追到 load-peak / east / kb-e2。",
+  "capture_example": "keyflow.json",
+  "at": 0,
+  "plan": {
+    "min_links": 2,
+    "hash": { "west": "l2", "east": "l3" },
+    "disabled": []
+  },
+  "critical": ["cw-a", "cw-b"],
+  "named": ["cw-a", "ne-1", "ne-2"],
+  "bandwidth_target": 900,
+  "scenarios": [
+    {
+      "id": "load-day",
+      "title": "日间常规并发表",
+      "flows": [
+        {
+          "id": "cw-a", "side": "west", "rate": 400,
+          "src": "192.0.2.10", "dst": "198.51.100.20", "sport": 10000, "dport": 443,
+          "protocol": "tcp", "src_mac": "02:00:00:00:00:0f", "dst_mac": "02:00:00:00:00:02"
+        },
+        {
+          "id": "cw-b", "side": "west", "rate": 500,
+          "src": "192.0.2.10", "dst": "198.51.100.20", "sport": 10000, "dport": 443,
+          "protocol": "tcp", "src_mac": "02:00:00:00:00:01", "dst_mac": "02:00:00:00:00:02"
+        },
+        {
+          "id": "ow-day", "side": "west", "rate": 300,
+          "src": "192.0.2.10", "dst": "198.51.100.20", "sport": 10000, "dport": 443,
+          "protocol": "tcp", "src_mac": "02:00:00:00:00:10", "dst_mac": "02:00:00:00:00:02"
+        },
+        {
+          "id": "ne-1", "side": "east", "rate": 300,
+          "src": "192.0.2.2", "dst": "198.51.100.20", "sport": 31001, "dport": 162,
+          "protocol": "udp", "src_mac": "02:00:00:00:00:02", "dst_mac": "02:00:00:00:00:02"
+        },
+        {
+          "id": "ne-2", "side": "east", "rate": 300,
+          "src": "192.0.2.1", "dst": "198.51.100.20", "sport": 10000, "dport": 443,
+          "protocol": "tcp", "src_mac": "02:00:00:00:00:02", "dst_mac": "02:00:00:00:00:02"
+        },
+        {
+          "id": "oe-day", "side": "east", "rate": 350,
+          "src": "192.0.2.6", "dst": "198.51.100.20", "sport": 41001, "dport": 8080,
+          "protocol": "tcp", "src_mac": "02:00:00:00:00:02", "dst_mac": "02:00:00:00:00:02"
+        }
+      ]
+    },
+    {
+      "id": "load-peak",
+      "title": "夜间峰值可能负载",
+      "flows": [
+        {
+          "id": "cw-a", "side": "west", "rate": 400,
+          "src": "192.0.2.10", "dst": "198.51.100.20", "sport": 10000, "dport": 443,
+          "protocol": "tcp", "src_mac": "02:00:00:00:00:0f", "dst_mac": "02:00:00:00:00:02"
+        },
+        {
+          "id": "cw-b", "side": "west", "rate": 500,
+          "src": "192.0.2.10", "dst": "198.51.100.20", "sport": 10000, "dport": 443,
+          "protocol": "tcp", "src_mac": "02:00:00:00:00:01", "dst_mac": "02:00:00:00:00:02"
+        },
+        {
+          "id": "op-w", "side": "west", "rate": 600,
+          "src": "192.0.2.10", "dst": "198.51.100.20", "sport": 10000, "dport": 443,
+          "protocol": "tcp", "src_mac": "02:00:00:00:00:08", "dst_mac": "02:00:00:00:00:02"
+        },
+        {
+          "id": "ne-1", "side": "east", "rate": 300,
+          "src": "192.0.2.2", "dst": "198.51.100.20", "sport": 31001, "dport": 162,
+          "protocol": "udp", "src_mac": "02:00:00:00:00:02", "dst_mac": "02:00:00:00:00:02"
+        },
+        {
+          "id": "ne-2", "side": "east", "rate": 300,
+          "src": "192.0.2.1", "dst": "198.51.100.20", "sport": 10000, "dport": 443,
+          "protocol": "tcp", "src_mac": "02:00:00:00:00:02", "dst_mac": "02:00:00:00:00:02"
+        },
+        {
+          "id": "op-e", "side": "east", "rate": 750,
+          "src": "192.0.2.3", "dst": "198.51.100.20", "sport": 40001, "dport": 80,
+          "protocol": "tcp", "src_mac": "02:00:00:00:00:02", "dst_mac": "02:00:00:00:00:02"
+        }
+      ]
+    }
+  ]
+}

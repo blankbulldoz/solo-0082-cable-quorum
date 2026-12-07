@@ -1,4 +1,4 @@
-from . import capture, policy, receipts
+from . import capture, commitment, policy, receipts
 from .canonical import identifier
 from .comparison import compare
 from .load_export import render
@@ -48,6 +48,19 @@ class Workbench:
         receipt = receipts.seal(record, candidate)
         self.store.put(('receipt', receipt['id'], record['title'], receipt))
         return receipt
+
+    def commitment(self, raw):
+        request = obj(raw, '关键流选组请求')
+        key = request.get('id')
+        if not isinstance(key, str):
+            raise InputError('请输入录制标识')
+        record = self.store.fetch('capture', key)
+        result = commitment.analyze(record, raw)
+        result['capture_id'] = key
+        return result
+
+    def commitment_csv(self, raw):
+        return commitment.render_csv(self.commitment(raw))
 
     def verify(self, raw):
         receipt = receipts.verify(raw)

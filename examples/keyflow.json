@@ -1,0 +1,137 @@
+{
+  "format": 1,
+  "title": "关键流选组演示 · 双组检修负载",
+  "horizon": 24,
+  "systems": {
+    "west": "keyflow-a",
+    "east": "keyflow-b"
+  },
+  "min_links": 2,
+  "hash": {
+    "west": "l2",
+    "east": "l3"
+  },
+  "ports": [
+    { "side": "west", "port": "ka-w1" },
+    { "side": "west", "port": "ka-w2" },
+    { "side": "east", "port": "ka-e1" },
+    { "side": "east", "port": "ka-e2" },
+    { "side": "west", "port": "kb-w1" },
+    { "side": "west", "port": "kb-w2" },
+    { "side": "west", "port": "kb-w3" },
+    { "side": "east", "port": "kb-e1" },
+    { "side": "east", "port": "kb-e2" },
+    { "side": "east", "port": "kb-e3" },
+    { "side": "west", "port": "kc-w1" },
+    { "side": "east", "port": "kc-e1" }
+  ],
+  "observations": [
+    {
+      "tick": 0, "side": "west", "port": "ka-w1",
+      "carrier": true, "sync": true, "collect": true, "distribute": true,
+      "speed": 1000, "key": 11, "peer_system": "keyflow-b", "peer_port": "ka-e1", "peer_key": 21
+    },
+    {
+      "tick": 0, "side": "east", "port": "ka-e1",
+      "carrier": true, "sync": true, "collect": true, "distribute": true,
+      "speed": 1000, "key": 21, "peer_system": "keyflow-a", "peer_port": "ka-w1", "peer_key": 11
+    },
+    {
+      "tick": 0, "side": "west", "port": "ka-w2",
+      "carrier": true, "sync": true, "collect": true, "distribute": true,
+      "speed": 1000, "key": 11, "peer_system": "keyflow-b", "peer_port": "ka-e2", "peer_key": 21
+    },
+    {
+      "tick": 0, "side": "east", "port": "ka-e2",
+      "carrier": true, "sync": true, "collect": true, "distribute": true,
+      "speed": 1000, "key": 21, "peer_system": "keyflow-a", "peer_port": "ka-w2", "peer_key": 11
+    },
+    {
+      "tick": 0, "side": "west", "port": "kb-w1",
+      "carrier": true, "sync": true, "collect": true, "distribute": true,
+      "speed": 1000, "key": 12, "peer_system": "keyflow-b", "peer_port": "kb-e1", "peer_key": 22
+    },
+    {
+      "tick": 0, "side": "east", "port": "kb-e1",
+      "carrier": true, "sync": true, "collect": true, "distribute": true,
+      "speed": 1000, "key": 22, "peer_system": "keyflow-a", "peer_port": "kb-w1", "peer_key": 12
+    },
+    {
+      "tick": 0, "side": "west", "port": "kb-w2",
+      "carrier": true, "sync": true, "collect": true, "distribute": true,
+      "speed": 1000, "key": 12, "peer_system": "keyflow-b", "peer_port": "kb-e2", "peer_key": 22
+    },
+    {
+      "tick": 0, "side": "east", "port": "kb-e2",
+      "carrier": true, "sync": true, "collect": true, "distribute": true,
+      "speed": 1000, "key": 22, "peer_system": "keyflow-a", "peer_port": "kb-w2", "peer_key": 12
+    },
+    {
+      "tick": 0, "side": "west", "port": "kb-w3",
+      "carrier": true, "sync": true, "collect": true, "distribute": true,
+      "speed": 1000, "key": 12, "peer_system": "keyflow-b", "peer_port": "kb-e3", "peer_key": 22
+    },
+    {
+      "tick": 0, "side": "east", "port": "kb-e3",
+      "carrier": true, "sync": true, "collect": true, "distribute": true,
+      "speed": 1000, "key": 22, "peer_system": "keyflow-a", "peer_port": "kb-w3", "peer_key": 12
+    },
+    {
+      "tick": 0, "side": "west", "port": "kc-w1",
+      "carrier": true, "sync": true, "collect": true, "distribute": true,
+      "speed": 1000, "key": 13, "peer_system": "keyflow-b", "peer_port": "kc-e1", "peer_key": 23
+    },
+    {
+      "tick": 0, "side": "east", "port": "kc-e1",
+      "carrier": true, "sync": true, "collect": true, "distribute": true,
+      "speed": 1000, "key": 23, "peer_system": "keyflow-a", "peer_port": "kc-w1", "peer_key": 13
+    },
+    {
+      "tick": 10, "side": "west", "port": "kb-w3",
+      "carrier": false, "sync": true, "collect": true, "distribute": true,
+      "speed": 1000, "key": 12, "peer_system": "keyflow-b", "peer_port": "kb-e3", "peer_key": 22
+    },
+    {
+      "tick": 18, "side": "west", "port": "kb-w3",
+      "carrier": true, "sync": true, "collect": true, "distribute": true,
+      "speed": 1000, "key": 12, "peer_system": "keyflow-b", "peer_port": "kb-e3", "peer_key": 22
+    }
+  ],
+  "flows": [
+    {
+      "id": "cw-a", "side": "west", "start": 0, "end": 24, "rate": 400,
+      "src": "192.0.2.10", "dst": "198.51.100.20", "sport": 10000, "dport": 443,
+      "protocol": "tcp", "src_mac": "02:00:00:00:00:0f", "dst_mac": "02:00:00:00:00:02"
+    },
+    {
+      "id": "cw-b", "side": "west", "start": 0, "end": 20, "rate": 500,
+      "src": "192.0.2.10", "dst": "198.51.100.20", "sport": 10000, "dport": 443,
+      "protocol": "tcp", "src_mac": "02:00:00:00:00:01", "dst_mac": "02:00:00:00:00:02"
+    },
+    {
+      "id": "ne-1", "side": "east", "start": 2, "end": 24, "rate": 300,
+      "src": "192.0.2.2", "dst": "198.51.100.20", "sport": 31001, "dport": 162,
+      "protocol": "udp", "src_mac": "02:00:00:00:00:02", "dst_mac": "02:00:00:00:00:02"
+    },
+    {
+      "id": "ne-2", "side": "east", "start": 0, "end": 18, "rate": 300,
+      "src": "192.0.2.1", "dst": "198.51.100.20", "sport": 10000, "dport": 443,
+      "protocol": "tcp", "src_mac": "02:00:00:00:00:02", "dst_mac": "02:00:00:00:00:02"
+    },
+    {
+      "id": "audit-west", "side": "west", "start": 6, "end": 16, "rate": 120,
+      "src": "192.0.2.40", "dst": "198.51.100.77", "sport": 50001, "dport": 8443,
+      "protocol": "tcp", "src_mac": "02:00:00:00:00:11", "dst_mac": "02:00:00:00:00:02"
+    },
+    {
+      "id": "patrol-east", "side": "east", "start": 8, "end": 22, "rate": 90,
+      "src": "198.51.100.77", "dst": "192.0.2.40", "sport": 9000, "dport": 53,
+      "protocol": "udp", "src_mac": "02:00:00:00:00:02", "dst_mac": "02:00:00:00:00:11"
+    }
+  ],
+  "counters": [
+    { "side": "west", "port": "kb-w1", "tick": 0, "tx": 0, "rx": 0, "epoch": "kf-boot" },
+    { "side": "west", "port": "kb-w1", "tick": 8, "tx": 50000000, "rx": 20000000, "epoch": "kf-boot" },
+    { "side": "west", "port": "kb-w1", "tick": 16, "tx": 900, "rx": 1200, "epoch": "kf-boot-2" }
+  ]
+}

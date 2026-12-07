@@ -7,6 +7,7 @@ import { drawLoads } from './load-panel.js';
 import { addWindow, populatePlan, readPlan } from './plan-editor.js';
 import { drawTimeline } from './timeline.js';
 import { drawPorts } from './topology.js';
+import { mountCommitment, syncCommitment } from './commitment-panel.js';
 
 const state = { key: null, record: null, ticks: [], tick: null, trial: null, open: 0, seek: 0, edit: 0 };
 
@@ -72,6 +73,7 @@ async function openCapture(key) {
   find('captures').value = key;
   invalidateTrial();
   populatePlan(record);
+  syncCommitment(key, record, ticks);
   await selectTick(ticks[0].tick);
 }
 
@@ -96,15 +98,29 @@ for (const button of document.querySelectorAll('[data-pane]')) {
   }));
 }
 
-find('demo').addEventListener('click', action(async () => {
-  const example = await fetch('/examples/yard.json');
-  if (!example.ok) throw new Error('演示录制无法读取。');
+async function loadExampleCapture(name) {
+  const example = await fetch(`/examples/${name}.json`);
+  if (!example.ok) throw new Error('示例录制无法读取。');
   const result = await upload('/api/captures', await example.blob());
   await refreshCaptures();
   await openCapture(result.id);
+  return result;
+}
+
+find('demo').addEventListener('click', action(async () => {
+  await loadExampleCapture('yard');
   pane('overview');
   notice('演示录制已载入。');
 }));
+
+document.addEventListener('cq:seek-tick', (event) => {
+  const tick = Number(event.detail?.tick);
+  if (!Number.isInteger(tick)) return;
+  pane('overview');
+  selectTick(tick, true);
+});
+
+mountCommitment({ loadExampleCapture });
 
 find('capture-file').addEventListener('change', action(async (event) => {
   const [file] = event.target.files;
