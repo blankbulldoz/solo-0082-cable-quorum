@@ -1,0 +1,340 @@
+{
+  "format": 1,
+  "title": "西沟接入架 · 恢复等待录制",
+  "horizon": 100,
+  "recover_wait": 10,
+  "systems": {
+    "west": "ridge-a",
+    "east": "ridge-b"
+  },
+  "ports": [
+    {
+      "side": "west",
+      "port": "w01"
+    },
+    {
+      "side": "west",
+      "port": "w02"
+    },
+    {
+      "side": "west",
+      "port": "w03"
+    },
+    {
+      "side": "east",
+      "port": "e01"
+    },
+    {
+      "side": "east",
+      "port": "e02"
+    },
+    {
+      "side": "east",
+      "port": "e03"
+    }
+  ],
+  "min_links": 2,
+  "hash": {
+    "west": "l3",
+    "east": "l3"
+  },
+  "observations": [
+    {
+      "tick": 0,
+      "side": "west",
+      "port": "w01",
+      "carrier": true,
+      "sync": true,
+      "collect": true,
+      "distribute": true,
+      "speed": 1000,
+      "key": 11,
+      "peer_system": "ridge-b",
+      "peer_port": "e01",
+      "peer_key": 21
+    },
+    {
+      "tick": 0,
+      "side": "east",
+      "port": "e01",
+      "carrier": true,
+      "sync": true,
+      "collect": true,
+      "distribute": true,
+      "speed": 1000,
+      "key": 21,
+      "peer_system": "ridge-a",
+      "peer_port": "w01",
+      "peer_key": 11
+    },
+    {
+      "tick": 5,
+      "side": "west",
+      "port": "w02",
+      "carrier": true,
+      "sync": true,
+      "collect": true,
+      "distribute": true,
+      "speed": 1000,
+      "key": 11,
+      "peer_system": "ridge-b",
+      "peer_port": "e02",
+      "peer_key": 21
+    },
+    {
+      "tick": 5,
+      "side": "east",
+      "port": "e02",
+      "carrier": true,
+      "sync": true,
+      "collect": true,
+      "distribute": true,
+      "speed": 1000,
+      "key": 21,
+      "peer_system": "ridge-a",
+      "peer_port": "w02",
+      "peer_key": 11
+    },
+    {
+      "tick": 8,
+      "side": "west",
+      "port": "w02",
+      "carrier": false,
+      "sync": true,
+      "collect": true,
+      "distribute": true,
+      "speed": 1000,
+      "key": 11,
+      "peer_system": "ridge-b",
+      "peer_port": "e02",
+      "peer_key": 21
+    },
+    {
+      "tick": 20,
+      "side": "west",
+      "port": "w02",
+      "carrier": true,
+      "sync": true,
+      "collect": true,
+      "distribute": true,
+      "speed": 1000,
+      "key": 11,
+      "peer_system": "ridge-b",
+      "peer_port": "e02",
+      "peer_key": 21
+    },
+    {
+      "tick": 24,
+      "side": "west",
+      "port": "w03",
+      "carrier": true,
+      "sync": true,
+      "collect": true,
+      "distribute": true,
+      "speed": 1000,
+      "key": 11,
+      "peer_system": "ridge-b",
+      "peer_port": "e03",
+      "peer_key": 21
+    },
+    {
+      "tick": 24,
+      "side": "east",
+      "port": "e03",
+      "carrier": true,
+      "sync": true,
+      "collect": true,
+      "distribute": true,
+      "speed": 1000,
+      "key": 21,
+      "peer_system": "ridge-a",
+      "peer_port": "w03",
+      "peer_key": 11
+    },
+    {
+      "tick": 40,
+      "side": "west",
+      "port": "w02",
+      "carrier": false,
+      "sync": true,
+      "collect": true,
+      "distribute": true,
+      "speed": 1000,
+      "key": 11,
+      "peer_system": "ridge-b",
+      "peer_port": "e02",
+      "peer_key": 21
+    },
+    {
+      "tick": 45,
+      "side": "west",
+      "port": "w03",
+      "carrier": false,
+      "sync": true,
+      "collect": true,
+      "distribute": true,
+      "speed": 1000,
+      "key": 11,
+      "peer_system": "ridge-b",
+      "peer_port": "e03",
+      "peer_key": 21
+    },
+    {
+      "tick": 50,
+      "side": "west",
+      "port": "w02",
+      "carrier": true,
+      "sync": true,
+      "collect": true,
+      "distribute": true,
+      "speed": 1000,
+      "key": 11,
+      "peer_system": "ridge-b",
+      "peer_port": "e02",
+      "peer_key": 21
+    },
+    {
+      "tick": 60,
+      "side": "west",
+      "port": "w01",
+      "carrier": false,
+      "sync": true,
+      "collect": true,
+      "distribute": true,
+      "speed": 1000,
+      "key": 11,
+      "peer_system": "ridge-b",
+      "peer_port": "e01",
+      "peer_key": 21
+    },
+    {
+      "tick": 64,
+      "side": "west",
+      "port": "w01",
+      "carrier": true,
+      "sync": true,
+      "collect": true,
+      "distribute": true,
+      "speed": 1000,
+      "key": 11,
+      "peer_system": "ridge-b",
+      "peer_port": "e01",
+      "peer_key": 21
+    },
+    {
+      "tick": 76,
+      "side": "west",
+      "port": "w02",
+      "carrier": true,
+      "sync": true,
+      "collect": true,
+      "distribute": true,
+      "speed": 1000,
+      "key": 12,
+      "peer_system": "ridge-b",
+      "peer_port": "e02",
+      "peer_key": 22
+    },
+    {
+      "tick": 76,
+      "side": "east",
+      "port": "e02",
+      "carrier": true,
+      "sync": true,
+      "collect": true,
+      "distribute": true,
+      "speed": 1000,
+      "key": 22,
+      "peer_system": "ridge-a",
+      "peer_port": "w02",
+      "peer_key": 12
+    },
+    {
+      "tick": 76,
+      "side": "west",
+      "port": "w03",
+      "carrier": true,
+      "sync": true,
+      "collect": true,
+      "distribute": true,
+      "speed": 1000,
+      "key": 12,
+      "peer_system": "ridge-b",
+      "peer_port": "e03",
+      "peer_key": 22
+    },
+    {
+      "tick": 76,
+      "side": "east",
+      "port": "e03",
+      "carrier": true,
+      "sync": true,
+      "collect": true,
+      "distribute": true,
+      "speed": 1000,
+      "key": 22,
+      "peer_system": "ridge-a",
+      "peer_port": "w03",
+      "peer_key": 12
+    },
+    {
+      "tick": 90,
+      "side": "west",
+      "port": "w02",
+      "carrier": false,
+      "sync": true,
+      "collect": true,
+      "distribute": true,
+      "speed": 1000,
+      "key": 12,
+      "peer_system": "ridge-b",
+      "peer_port": "e02",
+      "peer_key": 22
+    },
+    {
+      "tick": 94,
+      "side": "west",
+      "port": "w02",
+      "carrier": true,
+      "sync": true,
+      "collect": true,
+      "distribute": true,
+      "speed": 1000,
+      "key": 12,
+      "peer_system": "ridge-b",
+      "peer_port": "e02",
+      "peer_key": 22
+    }
+  ],
+  "flows": [
+    {
+      "id": "survey-west",
+      "side": "west",
+      "start": 0,
+      "end": 100,
+      "rate": 300,
+      "src": "192.0.2.15",
+      "dst": "198.51.100.40",
+      "sport": 20000,
+      "dport": 443,
+      "protocol": "tcp",
+      "src_mac": "02:00:00:00:00:11",
+      "dst_mac": "02:00:00:00:00:22"
+    },
+    {
+      "id": "beacon-east",
+      "side": "east",
+      "start": 5,
+      "end": 55,
+      "rate": 250,
+      "src": "198.51.100.40",
+      "dst": "192.0.2.15",
+      "sport": 443,
+      "dport": 20000,
+      "protocol": "tcp",
+      "src_mac": "02:00:00:00:00:22",
+      "dst_mac": "02:00:00:00:00:11"
+    }
+  ],
+  "counters": []
+}

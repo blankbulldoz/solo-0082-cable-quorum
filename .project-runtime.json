@@ -53,6 +53,10 @@
     {
       "workflow_id": "export",
       "command": "python3 -m cablequorum.verify export"
+    },
+    {
+      "workflow_id": "recovery",
+      "command": "python3 -m cablequorum.verify recovery"
     }
   ]
 }

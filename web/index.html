@@ -71,6 +71,7 @@
           <div class="section-head"><h2>检修候选</h2><button type="button" id="sample-plan" class="text-button">装入演示候选</button></div>
           <div class="policy-fields">
             <label>最少成员数<input id="min-links" type="number" min="1" max="32" value="2" required></label>
+            <label>恢复等待秒数<input id="recover-wait" type="number" min="0" max="3600" value="0" required></label>
             <label>西端哈希<select id="hash-west"><option value="l2">二层</option><option value="l3">三层</option><option value="l4" selected>四层</option></select></label>
             <label>东端哈希<select id="hash-east"><option value="l2">二层</option><option value="l3" selected>三层</option><option value="l4">四层</option></select></label>
           </div>

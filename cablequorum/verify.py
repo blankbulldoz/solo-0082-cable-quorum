@@ -163,7 +163,56 @@ def export(probe):
     probe.request('/api/export?id=absent', status=404)
 
 
-CHECKS = {fn.__name__: fn for fn in (intake, reopen, pairing, election, timeline, load, counters, trial, seal, handoff, export)}
+def recovery(probe):
+    key = probe.request('/api/captures', example('recovery'))['id']
+    plan = {'id': key, 'plan': example('holddown')}
+    timeline = {row['tick']: row for row in probe.request(f'/api/timeline?id={key}')}
+    assert max(timeline) == 100 and 15 not in timeline
+    assert timeline[5]['status'] == 'holding' and timeline[5]['capacity'] == 0
+    assert timeline[8]['status'] == 'below_min'
+    assert timeline[24]['status'] == 'holding' and timeline[24]['members'] == 3
+    assert timeline[30]['status'] == 'up' and timeline[30]['capacity'] == 3000
+    assert timeline[40]['status'] == 'up' and timeline[40]['members'] == 2
+    assert timeline[45]['status'] == 'below_min'
+    assert timeline[50]['status'] == 'holding' and timeline[60]['status'] == 'below_min'
+    assert timeline[74]['status'] == 'up' and timeline[74]['group'] == '11:21:1000'
+    assert timeline[76]['status'] == 'holding' and timeline[76]['group'] == '12:22:1000'
+    assert timeline[76]['capacity'] == 0
+    assert timeline[86]['status'] == 'up' and timeline[86]['group'] == '12:22:1000'
+    assert timeline[90]['status'] == 'below_min'
+    assert timeline[94]['status'] == 'holding' and timeline[100]['status'] == 'holding'
+    frame = lambda tick: probe.request(f'/api/frame?id={key}&tick={tick}')
+    assert frame(20)['aggregate']['recover_at'] == 30
+    assert frame(48)['tick'] == 48 and frame(48)['aggregate']['status'] == 'below_min'
+    assert all(flow['status'] == 'blocked' for flow in frame(20)['flows'])
+    assert all(flow['status'] == 'forwarded' for flow in frame(30)['flows'])
+    assert frame(76)['aggregate']['selected']['id'] == '12:22:1000'
+    loads = probe.request(f'/api/loads?id={key}&tick=30')
+    assert {row['port'] for row in loads['loads']} == {'w01', 'w02', 'w03', 'e01', 'e02', 'e03'}
+    result = probe.request('/api/compare', plan)
+    ticks = [row['tick'] for row in result]
+    assert ticks == sorted(set(ticks))
+    rows = {row['tick']: row for row in result}
+    assert rows[25]['base']['status'] == 'holding' and rows[25]['candidate']['status'] == 'up'
+    assert rows[30]['base']['status'] == 'up' and rows[30]['candidate']['status'] == 'below_min'
+    assert rows[45]['base']['status'] == rows[45]['candidate']['status'] == 'below_min'
+    assert rows[55]['base']['status'] == 'holding' and rows[55]['candidate']['status'] == 'up'
+    assert rows[60]['base']['status'] == rows[60]['candidate']['status'] == 'below_min'
+    assert rows[69]['base']['status'] == 'holding' and rows[69]['candidate']['status'] == 'up'
+    assert rows[76]['base']['status'] == rows[76]['candidate']['status'] == 'holding'
+    assert rows[81]['base']['status'] == 'holding' and rows[81]['candidate']['status'] == 'up'
+    assert rows[86]['base']['status'] == rows[86]['candidate']['status'] == 'up'
+    assert rows[99]['base']['status'] == 'holding' and rows[99]['candidate']['status'] == 'up'
+    for tick, point in timeline.items():
+        assert rows[tick]['base']['status'] == point['status']
+    for tick in (25, 30, 55, 69, 81, 99):
+        assert rows[tick]['flows']
+        assert rows[tick]['base']['status'] == frame(tick)['aggregate']['status']
+    receipt = probe.request('/api/seal', plan)
+    assert probe.request('/api/verify', receipt)['id'] == receipt['id']
+
+
+CHECKS = {fn.__name__: fn for fn in (intake, reopen, pairing, election, timeline, load, counters, trial, seal, handoff, export, recovery)}
 
 
 def main():

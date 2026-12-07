@@ -2,7 +2,7 @@ import { element } from './dom.js';
 
 export const sideNames = { west: '西端', east: '东端' };
 export const carriers = {
-  up: ['承载正常', 'good'], below_min: ['低于门槛', 'warn'], no_group: ['无可选组', 'bad'],
+  up: ['承载正常', 'good'], holding: ['恢复等待', 'warn'], below_min: ['低于门槛', 'warn'], no_group: ['无可选组', 'bad'],
 };
 export const ports = {
   isolated: '检修限用', unseen: '未见观测', down: '载波中断', waiting: '同步或收发待就绪',

@@ -29,7 +29,7 @@ class Workbench:
         except ValueError as exc:
             raise InputError('观测时刻应为整数') from exc
         number(tick, '观测时刻', high=record['horizon'])
-        frame = next(frames(record, baseline, [tick]))
+        frame = next(item for item in frames(record, baseline, [tick]) if item['tick'] == tick)
         if action == 'frame':
             return frame
         if action == 'loads':

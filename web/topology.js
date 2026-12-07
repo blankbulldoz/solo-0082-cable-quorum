@@ -17,8 +17,9 @@ export function drawPorts(record, frame) {
   const aggregate = frame.aggregate;
   const carrier = find('carrier');
   const [title, tone] = carriers[aggregate.status];
+  const wait = aggregate.status === 'holding' ? ` · 第 ${aggregate.recover_at} 秒恢复` : '';
   carrier.className = `badge ${tone}`;
-  carrier.textContent = `${title} · ${aggregate.selected?.members.length ?? 0}/${aggregate.min_links}`;
+  carrier.textContent = `${title}${wait} · ${aggregate.selected?.members.length ?? 0}/${aggregate.min_links}`;
   const systems = element('div', null, 'system-line');
   systems.append(
     element('span', `西端 · ${record.systems.west}`), element('span', ''),

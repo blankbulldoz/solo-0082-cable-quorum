@@ -3,7 +3,7 @@ from .canonical import identifier
 from .comparison import compare
 from .values import InputError, number, obj
 
-MODEL = 'cq-1'
+MODEL = 'cq-2'
 
 
 def seal(record, candidate):

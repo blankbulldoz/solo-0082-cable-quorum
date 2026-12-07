@@ -3,6 +3,7 @@ import { sideNames } from './labels.js';
 
 export function populatePlan(capture, raw = capture) {
   find('min-links').value = raw.min_links;
+  find('recover-wait').value = raw.recover_wait ?? capture.recover_wait ?? 0;
   find('hash-west').value = raw.hash.west;
   find('hash-east').value = raw.hash.east;
   find('windows').replaceChildren();
@@ -46,6 +47,7 @@ export function addWindow(capture, window) {
 export function readPlan() {
   return {
     min_links: find('min-links').valueAsNumber,
+    recover_wait: find('recover-wait').valueAsNumber,
     hash: { west: find('hash-west').value, east: find('hash-east').value },
     disabled: [...document.querySelectorAll('.window-row')].map((row) => {
       const [side, port] = row.querySelector('.window-port').value.split('/');

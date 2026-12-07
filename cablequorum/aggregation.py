@@ -20,3 +20,17 @@ def elect(candidates, min_links):
     else:
         status = 'up'
     return {'status': status, 'min_links': min_links, 'selected': chosen, 'groups': ranked}
+
+
+def settle(aggregate, carrier, pending, tick, wait):
+    selected = aggregate['selected']
+    if selected is None or len(selected['members']) < aggregate['min_links']:
+        return aggregate, None, None
+    if carrier == selected['id']:
+        return aggregate, carrier, None
+    if pending is None or pending[0] != selected['id']:
+        pending = (selected['id'], tick)
+    if tick - pending[1] < wait:
+        held = {**aggregate, 'status': 'holding', 'recover_since': pending[1], 'recover_at': pending[1] + wait}
+        return held, None, pending
+    return aggregate, selected['id'], None

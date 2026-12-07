@@ -20,6 +20,7 @@ def normalize(raw, capture):
         windows.append(dict(side=side, port=port, start=start, end=end))
     return {
         'min_links': number(raw.get('min_links', capture['min_links']), '最少成员数', low=1, high=32),
+        'recover_wait': number(raw.get('recover_wait', capture['recover_wait']), '恢复等待', low=0, high=3600),
         'hash': {s: choice(policies.get(s, capture['hash'][s]), '哈希模式', HASH_MODES) for s in SIDES},
         'disabled': unique(windows, lambda r: (*port_key(r), r['start'], r['end']), '限用区间'),
     }
