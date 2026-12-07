@@ -1,0 +1,65 @@
+{
+  "format": 1,
+  "title": "小域签字录制 · 四现象合缆（东西乱序/容量并列/同刻双端/流尽换组）",
+  "horizon": 24,
+  "systems": {
+    "west": "qa-west",
+    "east": "qa-east"
+  },
+  "ports": [
+    {"side": "west", "port": "w1"},
+    {"side": "east", "port": "e1"},
+    {"side": "west", "port": "w2"},
+    {"side": "east", "port": "e2"},
+    {"side": "west", "port": "w3"},
+    {"side": "east", "port": "e3"},
+    {"side": "west", "port": "w4"},
+    {"side": "east", "port": "e4"}
+  ],
+  "min_links": 2,
+  "hash": {
+    "west": "l4",
+    "east": "l3"
+  },
+  "observations": [
+    {"tick": 0, "side": "west", "port": "w1", "carrier": true, "sync": true, "collect": true, "distribute": true, "speed": 1000, "key": 100, "peer_system": "qa-east", "peer_port": "e3", "peer_key": 200},
+    {"tick": 0, "side": "east", "port": "e3", "carrier": true, "sync": true, "collect": true, "distribute": true, "speed": 1000, "key": 200, "peer_system": "qa-west", "peer_port": "w1", "peer_key": 100},
+    {"tick": 0, "side": "west", "port": "w2", "carrier": true, "sync": true, "collect": true, "distribute": true, "speed": 1000, "key": 100, "peer_system": "qa-east", "peer_port": "e1", "peer_key": 200},
+    {"tick": 0, "side": "east", "port": "e1", "carrier": true, "sync": true, "collect": true, "distribute": true, "speed": 1000, "key": 200, "peer_system": "qa-west", "peer_port": "w2", "peer_key": 100},
+    {"tick": 0, "side": "west", "port": "w3", "carrier": true, "sync": true, "collect": true, "distribute": true, "speed": 1000, "key": 101, "peer_system": "qa-east", "peer_port": "e2", "peer_key": 201},
+    {"tick": 0, "side": "east", "port": "e2", "carrier": true, "sync": true, "collect": true, "distribute": true, "speed": 1000, "key": 201, "peer_system": "qa-west", "peer_port": "w3", "peer_key": 101},
+    {"tick": 0, "side": "west", "port": "w4", "carrier": true, "sync": true, "collect": true, "distribute": true, "speed": 1000, "key": 101, "peer_system": "qa-east", "peer_port": "e4", "peer_key": 201},
+    {"tick": 0, "side": "east", "port": "e4", "carrier": true, "sync": true, "collect": true, "distribute": true, "speed": 1000, "key": 201, "peer_system": "qa-west", "peer_port": "w4", "peer_key": 101},
+
+    {"tick": 10, "side": "west", "port": "w1", "carrier": false, "sync": true, "collect": true, "distribute": true, "speed": 1000, "key": 100, "peer_system": "qa-east", "peer_port": "e3", "peer_key": 200},
+    {"tick": 10, "side": "east", "port": "e3", "carrier": false, "sync": true, "collect": true, "distribute": true, "speed": 1000, "key": 200, "peer_system": "qa-west", "peer_port": "w1", "peer_key": 100},
+
+    {"tick": 12, "side": "west", "port": "w1", "carrier": true, "sync": true, "collect": true, "distribute": true, "speed": 1000, "key": 100, "peer_system": "qa-east", "peer_port": "e3", "peer_key": 200},
+    {"tick": 12, "side": "east", "port": "e3", "carrier": true, "sync": true, "collect": true, "distribute": true, "speed": 1000, "key": 200, "peer_system": "qa-west", "peer_port": "w1", "peer_key": 100},
+
+    {"tick": 16, "side": "west", "port": "w2", "carrier": true, "sync": false, "collect": true, "distribute": true, "speed": 1000, "key": 100, "peer_system": "qa-east", "peer_port": "e1", "peer_key": 200},
+    {"tick": 16, "side": "east", "port": "e2", "carrier": false, "sync": true, "collect": true, "distribute": true, "speed": 1000, "key": 201, "peer_system": "qa-west", "peer_port": "w3", "peer_key": 101},
+
+    {"tick": 18, "side": "west", "port": "w2", "carrier": true, "sync": true, "collect": true, "distribute": true, "speed": 1000, "key": 100, "peer_system": "qa-east", "peer_port": "e1", "peer_key": 200},
+    {"tick": 18, "side": "east", "port": "e2", "carrier": true, "sync": true, "collect": true, "distribute": true, "speed": 1000, "key": 201, "peer_system": "qa-west", "peer_port": "w3", "peer_key": 101}
+  ],
+  "flows": [
+    {"id": "ce-key-west", "side": "west", "start": 0, "end": 10, "rate": 600, "src": "192.0.2.10", "dst": "198.51.100.10", "sport": 40000, "dport": 443, "protocol": "tcp", "src_mac": "02:00:00:00:00:10", "dst_mac": "02:00:00:00:00:20"},
+    {"id": "ce-mate-west", "side": "west", "start": 0, "end": 10, "rate": 300, "src": "192.0.2.11", "dst": "198.51.100.11", "sport": 40002, "dport": 443, "protocol": "tcp", "src_mac": "02:00:00:00:00:11", "dst_mac": "02:00:00:00:00:21"},
+    {"id": "span-west", "side": "west", "start": 0, "end": 22, "rate": 200, "src": "192.0.2.20", "dst": "198.51.100.20", "sport": 31001, "dport": 53, "protocol": "udp", "src_mac": "02:00:00:00:00:12", "dst_mac": "02:00:00:00:00:22"},
+    {"id": "born-west", "side": "west", "start": 10, "end": 20, "rate": 150, "src": "192.0.2.21", "dst": "198.51.100.21", "sport": 41004, "dport": 8443, "protocol": "tcp", "src_mac": "02:00:00:00:00:13", "dst_mac": "02:00:00:00:00:23"},
+    {"id": "ce-key-east", "side": "east", "start": 0, "end": 10, "rate": 600, "src": "198.51.100.13", "dst": "192.0.2.10", "sport": 443, "dport": 40000, "protocol": "tcp", "src_mac": "02:00:00:00:00:30", "dst_mac": "02:00:00:00:00:40"},
+    {"id": "ce-mate-east", "side": "east", "start": 0, "end": 10, "rate": 300, "src": "198.51.100.11", "dst": "192.0.2.11", "sport": 443, "dport": 40002, "protocol": "tcp", "src_mac": "02:00:00:00:00:31", "dst_mac": "02:00:00:00:00:41"},
+    {"id": "span-east", "side": "east", "start": 6, "end": 22, "rate": 250, "src": "198.51.100.21", "dst": "192.0.2.20", "sport": 53, "dport": 31001, "protocol": "udp", "src_mac": "02:00:00:00:00:32", "dst_mac": "02:00:00:00:00:42"},
+    {"id": "night-east", "side": "east", "start": 14, "end": 20, "rate": 120, "src": "198.51.100.30", "dst": "192.0.2.30", "sport": 53, "dport": 31030, "protocol": "udp", "src_mac": "02:00:00:00:00:33", "dst_mac": "02:00:00:00:00:43"}
+  ],
+  "counters": [
+    {"side": "west", "port": "w1", "tick": 0, "tx": 1000, "rx": 2000, "epoch": "qa-boot-a"},
+    {"side": "west", "port": "w1", "tick": 4, "tx": 100001000, "rx": 75002000, "epoch": "qa-boot-a"},
+    {"side": "west", "port": "w1", "tick": 8, "tx": 500, "rx": 600, "epoch": "qa-boot-b"},
+    {"side": "east", "port": "e1", "tick": 2, "tx": 0, "rx": 0, "epoch": "qa-e-a"},
+    {"side": "east", "port": "e1", "tick": 6, "tx": 62500000, "rx": 31250000, "epoch": "qa-e-a"},
+    {"side": "east", "port": "e3", "tick": 3, "tx": 1000, "rx": 1000, "epoch": "qa-e-b"},
+    {"side": "east", "port": "e3", "tick": 7, "tx": 2600, "rx": 4600, "epoch": "qa-e-b"}
+  ]
+}

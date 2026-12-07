@@ -2,3 +2,8 @@ __pycache__/
 *.pyc
 .cable-quorum-data/
 .DS_Store
+
+# qa/release_check.py 运行产物
+qa/last-signoff.json
+qa/.last-failure/
+qa/.generated/

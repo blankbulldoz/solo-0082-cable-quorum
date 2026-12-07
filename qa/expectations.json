@@ -1,0 +1,151 @@
+{
+  "schema": "cq-release-vectors-v1",
+  "signoff": "r008-cable-quorum-election-distribution",
+  "hash_contract": {
+    "summary": "blake2b",
+    "digest_size_bytes": 8,
+    "person_utf8": "CableQuorum-v1",
+    "encoding": "ascii",
+    "input_join": "NUL(\\u0000)-joined field values in mode order",
+    "endian": "big",
+    "slot": "int.from_bytes(digest,'big') % member_count",
+    "member_order": "selected group pairs sorted by the SENDER side port name (pair[side])",
+    "modes": {
+      "l2": ["src_mac", "dst_mac"],
+      "l3": ["src", "dst"],
+      "l4": ["src", "dst", "protocol", "sport", "dport"]
+    },
+    "review_one_liner": "python3 -I -c \"import hashlib;k='192.0.2.10\\u0000198.51.100.10\\u0000tcp\\u000040000\\u0000443'.encode();d=hashlib.blake2b(k,digest_size=8,person=b'CableQuorum-v1').digest();print(d.hex(), int.from_bytes(d,'big')%2)\""
+  },
+  "domain": {
+    "file": "qa/domain-quorum.json",
+    "capture_title": "小域签字录制 · 四现象合缆（东西乱序/容量并列/同刻双端/流尽换组）",
+    "ticks_matrix": [0, 2, 6, 9, 10, 11, 12, 14, 16, 17, 18, 20, 22, 24],
+    "hash_vectors": [
+      {"flow": "ce-key-west", "mode": "l4", "count": 2, "bucket": 0, "digest_hex": "727642805891a082", "input": "192.0.2.10\u0000198.51.100.10\u0000tcp\u000040000\u0000443"},
+      {"flow": "ce-mate-west", "mode": "l4", "count": 2, "bucket": 1, "digest_hex": "6beb7a006d043d91", "input": "192.0.2.11\u0000198.51.100.11\u0000tcp\u000040002\u0000443"},
+      {"flow": "span-west", "mode": "l4", "count": 2, "bucket": 0, "digest_hex": "708f0fd7d9e11f4c", "input": "192.0.2.20\u0000198.51.100.20\u0000udp\u000031001\u000053"},
+      {"flow": "born-west", "mode": "l4", "count": 2, "bucket": 0, "digest_hex": "2a5523de6e4430a2", "input": "192.0.2.21\u0000198.51.100.21\u0000tcp\u000041004\u00008443"},
+      {"flow": "ce-key-east", "mode": "l3", "count": 2, "bucket": 0, "digest_hex": "8cb6335cc2d408ee", "input": "198.51.100.13\u0000192.0.2.10"},
+      {"flow": "ce-mate-east", "mode": "l3", "count": 2, "bucket": 1, "digest_hex": "dd320c313c5551c7", "input": "198.51.100.11\u0000192.0.2.11"},
+      {"flow": "span-east", "mode": "l3", "count": 2, "bucket": 0, "digest_hex": "c7f82da994854bea", "input": "198.51.100.21\u0000192.0.2.20"},
+      {"flow": "night-east", "mode": "l3", "count": 2, "bucket": 1, "digest_hex": "98983eec29c31459", "input": "198.51.100.30\u0000192.0.2.30"}
+    ],
+    "landing_vectors": [
+      {"tick": 2, "flow": "ce-key-west", "status": "forwarded", "port": "w1", "peer": "e3", "bucket": 0, "basis": "G1 西向按名排序 [w1/e3,w2/e1]，slot0"},
+      {"tick": 2, "flow": "ce-mate-west", "status": "forwarded", "port": "w2", "peer": "e1", "bucket": 1, "basis": "G1 西向 slot1"},
+      {"tick": 2, "flow": "span-west", "status": "forwarded", "port": "w1", "peer": "e3", "bucket": 0},
+      {"tick": 2, "flow": "ce-key-east", "status": "forwarded", "port": "e1", "peer": "w2", "bucket": 0, "basis": "G1 东向按名排序 [e1/w2,e3/w1]，slot0=e1（与西向 slot0 的 w1 不是同一根线）"},
+      {"tick": 2, "flow": "ce-mate-east", "status": "forwarded", "port": "e3", "peer": "w1", "bucket": 1},
+      {"tick": 9, "flow": "ce-key-west", "status": "forwarded", "port": "w1", "peer": "e3", "bucket": 0, "basis": "换组前最后一个活跃刻"},
+      {"tick": 9, "flow": "span-east", "status": "forwarded", "port": "e1", "peer": "w2", "bucket": 0, "load_row": {"port": "e1", "rate": 850, "capacity": 1000, "excess": 0}},
+      {"tick": 10, "flow": "span-west", "status": "forwarded", "port": "w3", "peer": "e2", "bucket": 0, "basis": "t10 同刻双端断开 w1/e3 后获选 G2，西向 [w3/e2,w4/e4]"},
+      {"tick": 10, "flow": "born-west", "status": "forwarded", "port": "w3", "peer": "e2", "bucket": 0, "basis": "start==换组刻，半开区间 [10,20) 在 t10 生效"},
+      {"tick": 10, "flow": "span-east", "status": "forwarded", "port": "e2", "peer": "w3", "bucket": 0},
+      {"tick": 14, "flow": "night-east", "status": "forwarded", "port": "e3", "peer": "w1", "bucket": 1},
+      {"tick": 16, "flow": "span-west", "status": "blocked", "port": null, "peer": null, "bucket": null, "basis": "t16 两组合计各剩 1 成员，获选 G1 低于 min_links=2"},
+      {"tick": 16, "flow": "born-west", "status": "blocked", "port": null, "peer": null, "bucket": null},
+      {"tick": 16, "flow": "span-east", "status": "blocked", "port": null, "peer": null, "bucket": null},
+      {"tick": 16, "flow": "night-east", "status": "blocked", "port": null, "peer": null, "bucket": null},
+      {"tick": 18, "flow": "span-west", "status": "forwarded", "port": "w1", "peer": "e3", "bucket": 0, "basis": "t18 同刻双端恢复后 G1 重新获选"}
+    ],
+    "absent_vectors": [
+      {"tick": 10, "flow": "ce-key-west", "basis": "end==10 恰逢换组，[0,10) 在 t10 不活跃"},
+      {"tick": 10, "flow": "ce-mate-west"},
+      {"tick": 10, "flow": "ce-key-east"},
+      {"tick": 10, "flow": "ce-mate-east"},
+      {"tick": 24, "flow": "span-west"},
+      {"tick": 24, "flow": "span-east"}
+    ],
+    "election_vectors": [
+      {"tick": 0, "status": "up", "selected": "100:200:1000", "group_ids": ["100:200:1000", "101:201:1000"], "capacities": [2000, 2000], "basis": "两组各 2×1000 容量并列，键元组 (100,200,1000) < (101,201,1000) 稳定裁决"},
+      {"tick": 9, "status": "up", "selected": "100:200:1000", "group_ids": ["100:200:1000", "101:201:1000"], "capacities": [2000, 2000]},
+      {"tick": 10, "status": "up", "selected": "101:201:1000", "group_ids": ["101:201:1000", "100:200:1000"], "capacities": [2000, 1000], "basis": "同刻 w1 与 e3 双端载波断开，G1 只剩 1 成员"},
+      {"tick": 12, "status": "up", "selected": "100:200:1000", "group_ids": ["100:200:1000", "101:201:1000"], "capacities": [2000, 2000], "basis": "同刻双端恢复，容量再次并列且键裁决回到 G1"},
+      {"tick": 16, "status": "below_min", "selected": "100:200:1000", "group_ids": ["100:200:1000", "101:201:1000"], "capacities": [1000, 1000], "basis": "同刻 w2 失步 + e2 断载波，两组各剩 1；并列后键裁决 G1 获选但低于门槛"},
+      {"tick": 18, "status": "up", "selected": "100:200:1000", "group_ids": ["100:200:1000", "101:201:1000"], "capacities": [2000, 2000]},
+      {"tick": 24, "status": "up", "selected": "100:200:1000", "group_ids": ["100:200:1000", "101:201:1000"], "capacities": [2000, 2000]}
+    ],
+    "pair_vectors": [
+      {"tick": 0, "side": "west", "port": "w1", "status": "ready"},
+      {"tick": 0, "side": "east", "port": "e3", "status": "ready"},
+      {"tick": 10, "side": "west", "port": "w1", "status": "down", "basis": "t10 本端载波 false"},
+      {"tick": 10, "side": "east", "port": "e3", "status": "down", "basis": "t10 对端同刻载波 false（同刻两端更新）"},
+      {"tick": 10, "side": "west", "port": "w2", "status": "ready"},
+      {"tick": 12, "side": "west", "port": "w1", "status": "ready"},
+      {"tick": 16, "side": "west", "port": "w2", "status": "waiting", "basis": "本端 sync=false"},
+      {"tick": 16, "side": "east", "port": "e1", "status": "peer_waiting", "basis": "对端 w2 同步资格未齐"},
+      {"tick": 16, "side": "east", "port": "e2", "status": "down", "basis": "t16 本端载波 false"},
+      {"tick": 16, "side": "west", "port": "w3", "status": "peer_down", "basis": "对端 e2 载波断开"},
+      {"tick": 16, "side": "west", "port": "w1", "status": "ready"},
+      {"tick": 16, "side": "west", "port": "w4", "status": "ready"},
+      {"tick": 18, "side": "west", "port": "w2", "status": "ready"},
+      {"tick": 18, "side": "east", "port": "e2", "status": "ready"}
+    ],
+    "counter_vectors": [
+      {"tick": 2, "port": "w1", "status": "missing"},
+      {"tick": 4, "port": "w1", "status": "measured", "window": [0, 4], "tx_mbps": 200.0, "rx_mbps": 150.0},
+      {"tick": 8, "port": "w1", "status": "reset", "window": [4, 8], "epoch": "qa-boot-b"},
+      {"tick": 6, "port": "e1", "status": "measured", "window": [2, 6], "tx_mbps": 125.0, "rx_mbps": 62.5}
+    ],
+    "timeline_vectors": [
+      {"tick": 10, "offered": 600, "capacity": 2000, "status": "up", "group": "101:201:1000", "basis": "结束四流合计 1650 不再计入；t10 活动流为 span-west200+born-west150+span-east250"},
+      {"tick": 16, "offered": 720, "blocked": 720, "capacity": 0, "status": "below_min", "group": "100:200:1000", "basis": "t16 活动流 span-west200+born-west150+span-east250+night-east120=720，全部 blocked；timeline 的 capacity 仅在 up 时取获选容量，below_min 记 0"}
+    ]
+  },
+  "yard": {
+    "file": "examples/yard.json",
+    "ticks_matrix": [0, 9, 12, 13, 20, 26, 29, 35, 42],
+    "pair_vectors": [
+      {"tick": 0, "side": "west", "port": "w01", "status": "ready"},
+      {"tick": 9, "side": "east", "port": "e04", "status": "waiting", "basis": "现有 verify pairing 锚点：e04 t9 sync=false"},
+      {"tick": 9, "side": "west", "port": "w01", "status": "peer_waiting", "basis": "w01 看到对端 e04 同步未齐"},
+      {"tick": 13, "side": "west", "port": "w02", "status": "down"},
+      {"tick": 13, "side": "east", "port": "e02", "status": "peer_down"},
+      {"tick": 29, "side": "east", "port": "e02", "status": "key_mismatch", "basis": "e02 t29 声明 peer_key=18 与 w02 的 key=17 冲突"},
+      {"tick": 29, "side": "west", "port": "w02", "status": "key_mismatch"},
+      {"tick": 35, "side": "east", "port": "e02", "status": "ready"}
+    ],
+    "election_vectors": [
+      {"tick": 0, "status": "up", "selected": "17:27:1000", "capacity": 3000},
+      {"tick": 13, "status": "up", "selected": "18:28:1000", "capacity": 2000, "basis": "现有 verify election 锚点：G17 仅 w03/e01 幸存，G18 两成员完整"},
+      {"tick": 20, "status": "up", "selected": "17:27:1000", "capacities": [2000, 2000], "basis": "w01/e04 恢复、w02 仍断：两组 2000 并列，键裁决 17:27 胜"},
+      {"tick": 29, "status": "up", "selected": "17:27:1000"},
+      {"tick": 42, "status": "up", "selected": "17:27:1000"}
+    ],
+    "landing_vectors": [
+      {"tick": 0, "flow": "copier-west", "status": "forwarded", "port": "w02", "peer": "e02", "bucket": 1, "digest_hex": "c7bfd55ee2b0c600", "count": 3, "basis": "G17 西向 [w01/e04,w02/e02,w03/e01] count3"},
+      {"tick": 0, "flow": "catalog-west", "status": "forwarded", "port": "w03", "peer": "e01", "bucket": 2, "digest_hex": "f82cd497df56afc9", "count": 3},
+      {"tick": 0, "flow": "receipt-east", "status": "forwarded", "port": "e02", "peer": "w02", "bucket": 1, "digest_hex": "6dd5d9c97f96b386", "count": 3, "basis": "G17 东向按名 [e01/w03,e02/w02,e04/w01]，与西向顺序不同"},
+      {"tick": 9, "flow": "receipt-east", "status": "forwarded", "port": "e01", "peer": "w03", "bucket": 0, "digest_hex": "6dd5d9c97f96b386", "count": 2, "load_row": {"port": "e01", "rate": 1230, "capacity": 1000, "excess": 230}, "basis": "e04 失步后东向成员变 2，同摘要改模 2；与 backup-east 同落 e01 造成 230 超额"},
+      {"tick": 13, "flow": "copier-west", "status": "forwarded", "port": "w04", "peer": "e03", "bucket": 0, "digest_hex": "c7bfd55ee2b0c600", "count": 2, "basis": "获选切换到 G18 西向 [w04/e03,w05/e05]"},
+      {"tick": 13, "flow": "status-west", "status": "forwarded", "port": "w04", "peer": "e03", "bucket": 0, "digest_hex": "d5dd675c8ba94f44", "count": 2, "load_row": {"port": "w04", "rate": 780, "capacity": 1000, "excess": 0}},
+      {"tick": 29, "flow": "catalog-west", "status": "absent", "basis": "catalog-west end=29，半开区间 t29 不活跃（现有 verify load 锚点）"}
+    ],
+    "timeline_vectors": [
+      {"tick": 42, "offered": 0, "basis": "现有 verify timeline 锚点：horizon 刻所有流均已结束"}
+    ]
+  },
+  "counterexample_scenarios": {
+    "ce1_wrong_direction_port_legal_capacity": {
+      "recording": "qa/domain-quorum.json",
+      "tick": 2,
+      "key_flow": "ce-key-west",
+      "correct_port": "w1",
+      "defective_rule": "把获选列表改为按对端侧端口名排序 pair[OTHER[side]]（缺陷变异：distribution.py ordering patch）",
+      "defective_port": "w2",
+      "defective_loads_max_excess": 0,
+      "why_capacity_cannot_catch": "缺陷投影下 w1=300、w2=800（含 ce-key-west600+span-west200），东向 e1=300、e3=600；所有出口 rate<=1000，excess 全 0；只有逐流落点断言能发现",
+      "replay": "bash qa/run.sh 后查看报告 stage mutation-teeth/CE1；或手工对变异包运行 qa/release_check.py（套件内置该变异服务器负控）"
+    },
+    "ce2_future_edit_exposes_early_pollution": {
+      "base_recording": "qa/domain-quorum.json",
+      "future_mutation": "把 tick=18 的 west/w2 观测 sync 由 true 改为 false（V1 domain-future-obs）",
+      "early_tick": 2,
+      "must_stay_identical": "真实服务 D@2 与 V1@2 的 frame/pairs/loads/counters 规范 JSON 必须逐字节一致，获选均为 100:200:1000/up，ce-key-west 仍落 w1",
+      "latent_bug_model": "污染型重放（在前缀状态上覆盖全录制最大刻批次）在基线上 D@2 与正确结果一致（D 的 t18 恢复后终态==t0），故基线单跑不可见",
+      "exposure": "同一泄漏模型作用于 V1@2 时把 w2 的 t18 失步状态提前到 t2，获选变成 101:201:1000；前缀差分立即失败",
+      "replay": "qa/release_check.py 的 stage prefix-invariance 与 mutation-teeth/CE2；失败束 qa/.last-failure/REPLAY.md 含录制、时刻与断言依据"
+    }
+  }
+}
