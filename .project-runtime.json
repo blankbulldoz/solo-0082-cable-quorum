@@ -39,6 +39,10 @@
       "command": "python3 -m cablequorum.verify counters"
     },
     {
+      "workflow_id": "reconcile",
+      "command": "python3 -m cablequorum.verify reconcile"
+    },
+    {
       "workflow_id": "trial",
       "command": "python3 -m cablequorum.verify trial"
     },

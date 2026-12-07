@@ -163,7 +163,100 @@ def export(probe):
     probe.request('/api/export?id=absent', status=404)
 
 
-CHECKS = {fn.__name__: fn for fn in (intake, reopen, pairing, election, timeline, load, counters, trial, seal, handoff, export)}
+def reconcile(probe):
+    demo = example('reconcile-demo')
+    preset = example('reconcile-preset')
+    assert probe.request('/examples/reconcile-demo.json') == demo
+    assert probe.request('/examples/reconcile-preset.json') == preset
+    key = probe.request('/api/captures', demo)['id']
+    request = dict(preset['request'])
+
+    result = probe.request('/api/reconcile', {'id': key, **request})
+    assert result['signable'] is True
+    assert result['pairing']['continuous'] is True
+    assert result['cap']['sender_cap_bps'] == result['cap']['receiver_cap_bps'] == 12_500_000
+    whole = result['whole']['difference']
+    assert (whole['low'], whole['high']) == (30_000_000, 30_000_000)
+    cut = result['cut']
+    by_id = {seg['id']: seg for seg in cut['segments']}
+    assert (by_id['left']['difference']['low'], by_id['left']['difference']['high']) == (-10_000_000, 35_000_000)
+    assert (by_id['right']['difference']['low'], by_id['right']['difference']['high']) == (-5_000_000, 40_000_000)
+    assert by_id['left']['must_exceed'] is False and by_id['left']['may_exceed'] is True
+    assert by_id['right']['must_exceed'] is False and by_id['right']['may_exceed'] is True
+    assert cut['tolerance_sum_bytes'] == 20_000_000
+    assert cut['disjunction']['guaranteed'] is True
+    assert cut['disjunction']['rule'] == 'whole_exceeds_tolerance_sum'
+    assert cut['attribution']['segment'] is None
+    assert cut['attribution']['status'] == 'cannot_identify'
+    # 接收端跨切点自然窗口的容量收紧界：[5,000,000, 50,000,000]
+    cross = next(w for w in result['ends']['receiver']['windows'] if w['start'] == 6 and w['end'] == 20)
+    assert cross['bounds']['left'] == {'low': 5_000_000, 'high': 50_000_000}
+
+    # GET 查询参数入口给出同一份结论
+    query = ('/api/reconcile?id=' + key + '&west=w09&east=e09&direction=west'
+             '&start=0&end=20&cut=10&tol_left=10000000&tol_right=10000000')
+    via_get = probe.request(query)
+    assert via_get['whole']['difference'] == whole
+    assert via_get['cut']['disjunction'] == cut['disjunction']
+
+    # 签署 -> 重复签署同件 -> 列表/下载 -> 导入复算
+    attestation = probe.request('/api/reconcile-sign', {'id': key, **request})
+    assert attestation['model'] == 'cq-reconcile-1' and attestation['id']
+    assert probe.request('/api/reconcile-sign', {'id': key, **request})['id'] == attestation['id']
+    listings = probe.request('/api/reconciliations')
+    assert listings == [{'id': attestation['id'], 'title': demo['title']}]
+    assert probe.request('/api/reconciliations/' + attestation['id']) == attestation
+    verified = probe.request('/api/verify', attestation)
+    assert verified['kind'] == 'reconcile' and verified['capture_id'] == key
+    probe.request('/api/reconciliations/absent', status=404)
+
+    def anomaly(name, mutate, code, scope_start, scope_end, sample_ticks):
+        raw = deepcopy(demo)
+        mutate(raw)
+        bad_key = probe.request('/api/captures', raw)['id']
+        verdict = probe.request('/api/reconcile', {'id': bad_key, **request})
+        assert verdict['signable'] is False, name
+        issues = [issue for issue in verdict['issues'] if issue['code'] == code]
+        assert issues, (name, [i['code'] for i in verdict['issues']])
+        issue = issues[0]
+        assert issue['scope']['start'] == scope_start and issue['scope']['end'] == scope_end, (name, issue['scope'])
+        assert [sample['tick'] for sample in issue['samples']] == sample_ticks
+        probe.request('/api/reconcile-sign', {'id': bad_key, **request}, status=400)
+        print(f'  reconcile anomaly {name} OK')
+
+    def reset(raw):
+        for sample in raw['counters']:
+            if sample['side'] == 'east' and sample['port'] == 'e09' and sample['tick'] == 20:
+                sample['epoch'] = 'gen-e9-reset'
+
+    def pair_change(raw):
+        raw['observations'].append({
+            'tick': 12, 'side': 'west', 'port': 'w09', 'carrier': True, 'sync': True,
+            'collect': True, 'distribute': True, 'speed': 100, 'key': 41,
+            'peer_system': 'edge-b', 'peer_port': 'e99', 'peer_key': 77})
+
+    def missing_sample(raw):
+        raw['counters'] = [s for s in raw['counters']
+                            if not (s['side'] == 'east' and s['port'] == 'e09' and s['tick'] == 0)]
+
+    def cap_conflict(raw):
+        for sample in raw['counters']:
+            if sample['side'] == 'east' and sample['port'] == 'e09' and sample['tick'] == 20:
+                sample['rx'] = 999_000_000
+
+    anomaly('reset', reset, 'reset', 6, 20, [6, 20])
+    anomaly('pair-replaced', pair_change, 'pair_replaced', 12, 20, [12, 0])
+    anomaly('missing-anchor', missing_sample, 'missing_anchor', 0, 6, [6])
+    anomaly('cap-conflict', cap_conflict, 'cap_conflict', 6, 20, [6, 20])
+
+    # 反向方向（东→西）同样可算且可签署
+    reverse = probe.request('/api/reconcile', {'id': key, **{**request, 'direction': 'east'}})
+    assert reverse['signable'] is True and reverse['whole']['difference'] == {
+        'low': 4_000_000, 'high': 4_000_000, 'low_mbps': 1.6, 'high_mbps': 1.6}
+
+
+CHECKS = {fn.__name__: fn for fn in (intake, reopen, pairing, election, timeline, load, counters,
+                                     reconcile, trial, seal, handoff, export)}
 
 
 def main():

@@ -1,0 +1,105 @@
+{
+  "format": 1,
+  "title": "错峰切点 · 告警差值核验演示",
+  "horizon": 24,
+  "systems": {
+    "west": "edge-a",
+    "east": "edge-b"
+  },
+  "ports": [
+    {
+      "side": "west",
+      "port": "w09"
+    },
+    {
+      "side": "east",
+      "port": "e09"
+    }
+  ],
+  "min_links": 1,
+  "hash": {
+    "west": "l4",
+    "east": "l3"
+  },
+  "observations": [
+    {
+      "tick": 0,
+      "side": "west",
+      "port": "w09",
+      "carrier": true,
+      "sync": true,
+      "collect": true,
+      "distribute": true,
+      "speed": 100,
+      "key": 41,
+      "peer_system": "edge-b",
+      "peer_port": "e09",
+      "peer_key": 42
+    },
+    {
+      "tick": 0,
+      "side": "east",
+      "port": "e09",
+      "carrier": true,
+      "sync": true,
+      "collect": true,
+      "distribute": true,
+      "speed": 100,
+      "key": 42,
+      "peer_system": "edge-a",
+      "peer_port": "w09",
+      "peer_key": 41
+    }
+  ],
+  "flows": [],
+  "counters": [
+    {
+      "side": "west",
+      "port": "w09",
+      "tick": 0,
+      "tx": 0,
+      "rx": 1000000,
+      "epoch": "gen-w9"
+    },
+    {
+      "side": "west",
+      "port": "w09",
+      "tick": 10,
+      "tx": 100000000,
+      "rx": 5000000,
+      "epoch": "gen-w9"
+    },
+    {
+      "side": "west",
+      "port": "w09",
+      "tick": 20,
+      "tx": 220000000,
+      "rx": 9000000,
+      "epoch": "gen-w9"
+    },
+    {
+      "side": "east",
+      "port": "e09",
+      "tick": 0,
+      "tx": 2000000,
+      "rx": 0,
+      "epoch": "gen-e9"
+    },
+    {
+      "side": "east",
+      "port": "e09",
+      "tick": 6,
+      "tx": 8000000,
+      "rx": 60000000,
+      "epoch": "gen-e9"
+    },
+    {
+      "side": "east",
+      "port": "e09",
+      "tick": 20,
+      "tx": 14000000,
+      "rx": 190000000,
+      "epoch": "gen-e9"
+    }
+  ]
+}

@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="/web/core.css">
   <link rel="stylesheet" href="/web/workbench.css">
   <link rel="stylesheet" href="/web/evidence.css">
+  <link rel="stylesheet" href="/web/reconcile.css">
   <script type="module" src="/web/app.js"></script>
 </head>
 <body>
@@ -64,6 +65,53 @@
           <div id="counters" class="table-scroll"><p class="muted">暂无采样</p></div>
         </section>
       </div>
+      <section class="surface reconcile-surface" aria-labelledby="reconcile-title">
+        <div class="section-head">
+          <h2 id="reconcile-title">计数差值核验 · 工单签署证据</h2>
+          <span class="muted unit">自然窗口总量 × 速率上限 · 整数秒 · 离线复算</span>
+        </div>
+        <form id="reconcile-form" class="reconcile-form" novalidate>
+          <div class="rec-fields">
+            <label>西端端口
+              <select id="rec-west" required></select>
+            </label>
+            <label>东端端口
+              <select id="rec-east" required></select>
+            </label>
+            <label>发送方向
+              <select id="rec-direction">
+                <option value="west">西 → 东（西端 TX 对东端 RX）</option>
+                <option value="east">东 → 西（东端 TX 对西端 RX）</option>
+              </select>
+            </label>
+            <label>核验起点（秒）
+              <input id="rec-start" type="number" min="0" step="1" required>
+            </label>
+            <label>核验终点（秒）
+              <input id="rec-end" type="number" min="1" step="1" required>
+            </label>
+            <label>告警切点（秒，可空）
+              <input id="rec-cut" type="number" min="1" step="1" placeholder="不切分两段">
+            </label>
+            <label>左段容差（字节）
+              <input id="rec-tol-left" type="number" min="0" step="1" placeholder="如 10000000">
+            </label>
+            <label>右段容差（字节）
+              <input id="rec-tol-right" type="number" min="0" step="1" placeholder="如 10000000">
+            </label>
+          </div>
+          <div class="rec-actions">
+            <button type="submit" class="primary">计算差值范围</button>
+            <button type="button" id="reconcile-demo" class="button">载入错峰切点演示</button>
+            <button type="button" id="reconcile-sign" disabled>签署差值证据</button>
+            <span id="rec-sign-state" class="muted rec-sign-state"></span>
+          </div>
+        </form>
+        <div id="reconcile-result" class="reconcile-result">
+          <p class="muted">选择端口对、发送方向与待核验时段后计算；切点与分段容差用于判断“必有一段超差”和能否指认具体段。</p>
+        </div>
+        <div id="reconcile-attestations" class="rec-attestations"></div>
+      </section>
     </section>
     <section id="trial" class="pane" hidden aria-label="检修试算">
       <div class="trial-grid">

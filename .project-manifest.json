@@ -61,6 +61,17 @@
       ]
     },
     {
+      "id": "reconcile",
+      "responsibility": "错峰自然窗口上的发送减接收范围、切点必超合取与段归属、差值证据签署",
+      "paths": [
+        "cablequorum/reconcile.py",
+        "web/reconcile-panel.js",
+        "web/reconcile.css",
+        "examples/reconcile-demo.json",
+        "examples/reconcile-preset.json"
+      ]
+    },
+    {
       "id": "trial",
       "responsibility": "限用边界、策略和双投影对照",
       "paths": [
@@ -221,6 +232,29 @@
       "success": "采样窗口和原始时刻一致",
       "failure": "复位或缺样保留状态且无伪造速率",
       "verification": "python3 -m cablequorum.verify counters"
+    },
+    {
+      "id": "reconcile",
+      "name": "错峰计数差值核验与切点签署",
+      "entry": "POST /api/reconcile、POST /api/reconcile-sign、GET /api/reconciliations",
+      "module_ids": [
+        "measurement",
+        "qualification",
+        "reconcile",
+        "workbench",
+        "archive",
+        "browser"
+      ],
+      "steps": [
+        "钉住所选端口对并逐检查点确认方向配对连续",
+        "按两端自然窗口总量和速率上限计算整段及切点两侧差值紧范围",
+        "分开判定必有一段超差的合取结论与具体段归属",
+        "对复位、配对更换、缺样和容量冲突标注影响范围与原始样本",
+        "仅在可签署时生成内容寻址核验件并支持复算导入"
+      ],
+      "success": "错峰演示整段差值确定为 30000000 字节、容差和 20000000 下必有一段超差但无法指认",
+      "failure": "配对不连续、窗口无效或证据未覆盖时拒绝签署并列出原始样本",
+      "verification": "python3 -m cablequorum.verify reconcile"
     },
     {
       "id": "trial",

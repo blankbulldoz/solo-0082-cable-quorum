@@ -1,0 +1,41 @@
+{
+  "name": "staggered-cut-certain-disjunction-unattributed",
+  "title": "自然采样边界错开且跨告警切点：整段差值确定、必有一段超差、无法指认",
+  "recording": "reconcile-demo.json",
+  "request": {
+    "west": "w09",
+    "east": "e09",
+    "direction": "west",
+    "start": 0,
+    "end": 20,
+    "cut": 10,
+    "tolerance": {
+      "left_bytes": 10000000,
+      "right_bytes": 10000000
+    }
+  },
+  "scenario": {
+    "sender_samples_ticks": [0, 10, 20],
+    "receiver_samples_ticks": [0, 6, 20],
+    "stagger": "发送端在切点 10 有自然边界；接收端 [6,20) 自然窗口跨过切点，切点附近 4 秒的字节分布被采样错峰遮住",
+    "cap_mbps": 100,
+    "whole_send_bytes": 220000000,
+    "whole_receive_bytes": 190000000,
+    "whole_difference_bytes": 30000000,
+    "tolerance_sum_bytes": 20000000,
+    "left_difference_range": [-10000000, 35000000],
+    "right_difference_range": [-5000000, 40000000],
+    "receiver_cross_window_split_range": [5000000, 50000000]
+  },
+  "expected": {
+    "signable": true,
+    "pairing_continuous": true,
+    "whole_difference": {"low": 30000000, "high": 30000000},
+    "left": {"low": -10000000, "high": 35000000, "must_exceed": false, "may_exceed": true},
+    "right": {"low": -5000000, "high": 40000000, "must_exceed": false, "may_exceed": true},
+    "disjunction_guaranteed": true,
+    "disjunction_rule": "whole_exceeds_tolerance_sum",
+    "attribution_segment": null,
+    "attribution_status": "cannot_identify"
+  }
+}

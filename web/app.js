@@ -5,6 +5,7 @@ import { element, find, note } from './dom.js';
 import { updateReceipts } from './handoff.js';
 import { drawLoads } from './load-panel.js';
 import { addWindow, populatePlan, readPlan } from './plan-editor.js';
+import { applyReconcileRequest, setReconcileRecord } from './reconcile-panel.js';
 import { drawTimeline } from './timeline.js';
 import { drawPorts } from './topology.js';
 
@@ -72,6 +73,7 @@ async function openCapture(key) {
   find('captures').value = key;
   invalidateTrial();
   populatePlan(record);
+  setReconcileRecord(key, record);
   await selectTick(ticks[0].tick);
 }
 
@@ -104,6 +106,23 @@ find('demo').addEventListener('click', action(async () => {
   await openCapture(result.id);
   pane('overview');
   notice('演示录制已载入。');
+}));
+
+find('reconcile-demo').addEventListener('click', action(async () => {
+  const [captureResponse, presetResponse] = await Promise.all([
+    fetch('/examples/reconcile-demo.json'), fetch('/examples/reconcile-preset.json'),
+  ]);
+  if (!captureResponse.ok || !presetResponse.ok) throw new Error('错峰核验演示文件无法读取。');
+  const preset = await presetResponse.json();
+  const result = await upload('/api/captures', await captureResponse.blob());
+  await refreshCaptures();
+  await openCapture(result.id);
+  pane('overview');
+  const outcome = await applyReconcileRequest(preset.request);
+  find('reconcile-title').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  notice(outcome && outcome.signable
+    ? '错峰切点演示已复算：整段差值 30,000,000 字节确定，两侧必有一段超差，却无法指认哪一段。'
+    : '错峰切点演示的核验结果未通过签署条件，请查看面板。', !(outcome && outcome.signable));
 }));
 
 find('capture-file').addEventListener('change', action(async (event) => {
@@ -178,7 +197,9 @@ find('receipt-file').addEventListener('change', action(async (event) => {
   await refreshCaptures();
   await updateReceipts();
   await openCapture(verified.capture_id);
-  notice('交接件复算一致，已打开关联录制。');
+  notice(verified.kind === 'reconcile'
+    ? '差值核验签署件复算一致，已打开关联录制并可在计数差值核验区查看。'
+    : '交接件复算一致，已打开关联录制。');
 }));
 
 action(refreshCaptures)();
