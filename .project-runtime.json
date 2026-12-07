@@ -1,0 +1,58 @@
+{
+  "language": "Python + HTML/CSS/JavaScript",
+  "project_shape": "fullstack",
+  "source_extensions": [
+    ".py",
+    ".html",
+    ".css",
+    ".js"
+  ],
+  "testing": "deferred",
+  "build_command": "python3 -m compileall -q cablequorum",
+  "workflow_checks": [
+    {
+      "workflow_id": "intake",
+      "command": "python3 -m cablequorum.verify intake"
+    },
+    {
+      "workflow_id": "reopen",
+      "command": "python3 -m cablequorum.verify reopen"
+    },
+    {
+      "workflow_id": "pairing",
+      "command": "python3 -m cablequorum.verify pairing"
+    },
+    {
+      "workflow_id": "election",
+      "command": "python3 -m cablequorum.verify election"
+    },
+    {
+      "workflow_id": "timeline",
+      "command": "python3 -m cablequorum.verify timeline"
+    },
+    {
+      "workflow_id": "load",
+      "command": "python3 -m cablequorum.verify load"
+    },
+    {
+      "workflow_id": "counters",
+      "command": "python3 -m cablequorum.verify counters"
+    },
+    {
+      "workflow_id": "trial",
+      "command": "python3 -m cablequorum.verify trial"
+    },
+    {
+      "workflow_id": "seal",
+      "command": "python3 -m cablequorum.verify seal"
+    },
+    {
+      "workflow_id": "handoff",
+      "command": "python3 -m cablequorum.verify handoff"
+    },
+    {
+      "workflow_id": "export",
+      "command": "python3 -m cablequorum.verify export"
+    }
+  ]
+}

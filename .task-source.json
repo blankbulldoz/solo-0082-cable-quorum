@@ -1,0 +1,944 @@
+{
+  "task_source_schema_version": 1,
+  "cc_feedback_profile": "cc-feedback-2611",
+  "project_domain": "基础设施",
+  "project_subdirection": "网络相关",
+  "supported_task_types": [
+    "功能开发",
+    "功能优化",
+    "代码重构",
+    "质量保障",
+    "项目维护",
+    "技术讨论"
+  ],
+  "type_coverage": {
+    "功能开发": {
+      "status": "supported",
+      "reason": "可从端口资格、分流和计数窗口发展检修计划、观测校准、故障域验证和双端计数核验",
+      "source_anchors": [
+        "cablequorum/pairing.py",
+        "cablequorum/distribution.py",
+        "cablequorum/counters.py"
+      ]
+    },
+    "功能优化": {
+      "status": "supported",
+      "reason": "承载恢复、成员排空和计数差分均已有可观察工作流",
+      "source_anchors": [
+        "cablequorum/replay.py",
+        "cablequorum/policy.py",
+        "cablequorum/counters.py"
+      ]
+    },
+    "Bugfix": {
+      "status": "no_verified_defect",
+      "reason": "基线检查通过，未核实符合题型的真实故障",
+      "source_anchors": [
+        "cablequorum/verify.py"
+      ]
+    },
+    "代码重构": {
+      "status": "supported",
+      "reason": "重放调用者共用当前计算内核，准备索引和游标的归属有独立重构空间",
+      "source_anchors": [
+        "cablequorum/replay.py",
+        "cablequorum/comparison.py",
+        "cablequorum/receipts.py"
+      ]
+    },
+    "依赖升级与迁移": {
+      "status": "unsupported",
+      "reason": "Python 标准库和原生前端可运行，未确认有明确的领域迁移目标和兼容需求",
+      "source_anchors": [
+        "cablequorum/server.py",
+        "cablequorum/storage.py"
+      ]
+    },
+    "质量保障": {
+      "status": "supported",
+      "reason": "输入双端状态后可以独立验证组资格、稳定排序和方向流合法性",
+      "source_anchors": [
+        "cablequorum/capture.py",
+        "cablequorum/pairing.py",
+        "cablequorum/aggregation.py",
+        "cablequorum/distribution.py"
+      ]
+    },
+    "项目维护": {
+      "status": "supported",
+      "reason": "交接件复算、方向负载和实测窗口的证据差异可形成可操作交接说明",
+      "source_anchors": [
+        "cablequorum/receipts.py",
+        "cablequorum/counters.py",
+        "cablequorum/load_export.py"
+      ]
+    },
+    "技术讨论": {
+      "status": "supported",
+      "reason": "稀疏状态的持有或失效具有可复算的承载后果",
+      "source_anchors": [
+        "cablequorum/pairing.py",
+        "cablequorum/aggregation.py",
+        "cablequorum/distribution.py"
+      ]
+    },
+    "问题排查与诊断": {
+      "status": "unsupported",
+      "reason": "现有样例是已知模型的正常证据，暂无独立的未知原因事件记录",
+      "source_anchors": [
+        "cablequorum/verify.py",
+        "cablequorum/replay.py"
+      ]
+    },
+    "部署运维": {
+      "status": "unsupported",
+      "reason": "当前只绑定回环且使用单机 SQLite，暂无核实的网络现场部署约束",
+      "source_anchors": [
+        "cablequorum/server.py",
+        "cablequorum/storage.py"
+      ]
+    },
+    "泛Agent需求": {
+      "status": "unsupported",
+      "reason": "当前没有需要独立执行、跨材料形成网络交付的额外场景",
+      "source_anchors": [
+        "cablequorum/service.py",
+        "cablequorum/receipts.py"
+      ]
+    }
+  },
+  "prompt_contract": {
+    "schema_version": 1,
+    "mode": "integrated",
+    "baseline_tier": "deep-task-ready",
+    "generation_scope": {
+      "mode": "all_supported"
+    },
+    "maximum_project_prompts": 10,
+    "minimum_active_prompts": {},
+    "minimum_anchors": {},
+    "capacity_floor": {
+      "modules": 8,
+      "workflows": 10,
+      "mechanisms": 8,
+      "entities": 8,
+      "state_machines": 5,
+      "extension_seams": 12,
+      "tension_points": 10
+    }
+  },
+  "entities": [
+    {
+      "id": "capture",
+      "label": "录制",
+      "relations": [
+        "port / flow / observation / sample 的共同输入"
+      ],
+      "invariants": [
+        "内容标识由规范化输入决定"
+      ]
+    },
+    {
+      "id": "port",
+      "label": "物理端口",
+      "relations": [
+        "隶属于西端或东端"
+      ],
+      "invariants": [
+        "设备端和端口名合为唯一身份"
+      ]
+    },
+    {
+      "id": "observation",
+      "label": "端口观测",
+      "relations": [
+        "在某个时刻替换该端口的先前状态"
+      ],
+      "invariants": [
+        "同端口同刻仅一个观察"
+      ]
+    },
+    {
+      "id": "pair",
+      "label": "聚合成员",
+      "relations": [
+        "互相指向的两个端口"
+      ],
+      "invariants": [
+        "双端键与速率必须一致"
+      ]
+    },
+    {
+      "id": "aggregator",
+      "label": "聚合组",
+      "relations": [
+        "由键对及速率相同的配对组成"
+      ],
+      "invariants": [
+        "候补组容量不能与获选容量相加"
+      ]
+    },
+    {
+      "id": "flow",
+      "label": "方向流",
+      "relations": [
+        "在活动区间映射到一个发送端端口"
+      ],
+      "invariants": [
+        "组未承载时没有合法落点"
+      ]
+    },
+    {
+      "id": "sample",
+      "label": "累计计数采样",
+      "relations": [
+        "与同端口前一个样本一起提供测量区间"
+      ],
+      "invariants": [
+        "换代和下降不生成负速率"
+      ]
+    },
+    {
+      "id": "plan",
+      "label": "检修候选",
+      "relations": [
+        "提供录制之外的端口限用和方向策略"
+      ],
+      "invariants": [
+        "操作区间的结尾恢复基线资格"
+      ]
+    },
+    {
+      "id": "receipt",
+      "label": "交接件",
+      "relations": [
+        "封存录制、候选及复算摘要"
+      ],
+      "invariants": [
+        "拒绝不留部分写入"
+      ]
+    }
+  ],
+  "state_machines": [
+    {
+      "subject": "port",
+      "states": [
+        "unseen",
+        "down",
+        "waiting",
+        "ready",
+        "key_mismatch",
+        "isolated"
+      ],
+      "transitions": [
+        "unseen->ready",
+        "ready->down",
+        "ready->waiting",
+        "ready->key_mismatch",
+        "ready->isolated",
+        "isolated->ready"
+      ],
+      "invariants": [
+        "左右端口均可改变下一刻的本端资格"
+      ]
+    },
+    {
+      "subject": "aggregator",
+      "states": [
+        "no_group",
+        "below_min",
+        "up"
+      ],
+      "transitions": [
+        "no_group->below_min",
+        "below_min->up",
+        "up->below_min",
+        "up->no_group"
+      ],
+      "invariants": [
+        "每刻只信任一个获选组"
+      ]
+    },
+    {
+      "subject": "flow",
+      "states": [
+        "inactive",
+        "forwarded",
+        "blocked"
+      ],
+      "transitions": [
+        "inactive->forwarded",
+        "inactive->blocked",
+        "forwarded->blocked",
+        "blocked->forwarded",
+        "forwarded->inactive"
+      ],
+      "invariants": [
+        "只有活动流才出现在投影中"
+      ]
+    },
+    {
+      "subject": "sample",
+      "states": [
+        "missing",
+        "first",
+        "measured",
+        "reset",
+        "decreased"
+      ],
+      "transitions": [
+        "missing->first",
+        "first->measured",
+        "measured->reset",
+        "measured->decreased",
+        "reset->measured",
+        "measured->missing"
+      ],
+      "invariants": [
+        "窗口永远引用同一端口，换代结果不输出速率"
+      ]
+    },
+    {
+      "subject": "receipt",
+      "states": [
+        "absent",
+        "sealed",
+        "verified",
+        "rejected"
+      ],
+      "transitions": [
+        "absent->sealed",
+        "absent->verified",
+        "absent->rejected"
+      ],
+      "invariants": [
+        "复算失败不生成可查询记录"
+      ]
+    }
+  ],
+  "capability_families": [
+    {
+      "family": "partner-state",
+      "occupied_by": [
+        "pairing.assess"
+      ],
+      "available": true
+    },
+    {
+      "family": "bucket-projection",
+      "occupied_by": [
+        "hashing.bucket"
+      ],
+      "available": true
+    },
+    {
+      "family": "fault-projection",
+      "occupied_by": [
+        "comparison.compare"
+      ],
+      "available": true
+    },
+    {
+      "family": "counter-window",
+      "occupied_by": [
+        "counters.measurement"
+      ],
+      "available": true
+    },
+    {
+      "family": "carrier-transition",
+      "occupied_by": [
+        "aggregation.elect"
+      ],
+      "available": true
+    },
+    {
+      "family": "assignment-history",
+      "occupied_by": [
+        "distribution.distribute"
+      ],
+      "available": true
+    },
+    {
+      "family": "counter-width",
+      "occupied_by": [
+        "counters.sample_index"
+      ],
+      "available": true
+    },
+    {
+      "family": "finite-state-input",
+      "occupied_by": [
+        "capture.normalize"
+      ],
+      "available": true
+    },
+    {
+      "family": "prepared-replay",
+      "occupied_by": [
+        "replay.frames"
+      ],
+      "available": true
+    },
+    {
+      "family": "operator-decision",
+      "occupied_by": [
+        "pairing.resolve"
+      ],
+      "available": true
+    },
+    {
+      "family": "selected-continuity",
+      "occupied_by": [
+        "aggregation.elect"
+      ],
+      "available": true
+    },
+    {
+      "family": "archival-receipt",
+      "occupied_by": [
+        "receipts.verify"
+      ],
+      "available": true
+    }
+  ],
+  "extension_seams": [
+    {
+      "id": "partner-state",
+      "anchor": "pairing.assess",
+      "entry": "逐刻配对后",
+      "distinct_outcome": "双端更改的安全作业顺序",
+      "mechanism": "partner-state"
+    },
+    {
+      "id": "bucket-projection",
+      "anchor": "hashing.bucket",
+      "entry": "成员排序后",
+      "distinct_outcome": "根据观测辨认设备哈希模式",
+      "mechanism": "bucket-projection"
+    },
+    {
+      "id": "fault-projection",
+      "anchor": "comparison.compare",
+      "entry": "候选隔离计算",
+      "distinct_outcome": "共享故障域下的关键流承载范围",
+      "mechanism": "fault-projection"
+    },
+    {
+      "id": "counter-window",
+      "anchor": "counters.measurement",
+      "entry": "每个自然采样窗口",
+      "distinct_outcome": "双设备累计计数核验",
+      "mechanism": "counter-window"
+    },
+    {
+      "id": "carrier-transition",
+      "anchor": "aggregation.elect",
+      "entry": "门槛计算后",
+      "distinct_outcome": "对连续满足门槛的时间邻域实施恢复策略",
+      "mechanism": "carrier-transition"
+    },
+    {
+      "id": "assignment-history",
+      "anchor": "distribution.distribute",
+      "entry": "方向流入口",
+      "distinct_outcome": "成员离开前保留在途流的分流行为",
+      "mechanism": "assignment-history"
+    },
+    {
+      "id": "counter-width",
+      "anchor": "counters.sample_index",
+      "entry": "差分前取得前态",
+      "distinct_outcome": "有物理容量约束的计数环绕可证性",
+      "mechanism": "counter-width"
+    },
+    {
+      "id": "finite-state-input",
+      "anchor": "capture.normalize",
+      "entry": "公开合成录制入口",
+      "distinct_outcome": "有限域的双端状态验证",
+      "mechanism": "finite-state-input"
+    },
+    {
+      "id": "prepared-replay",
+      "anchor": "replay.frames",
+      "entry": "帧生成入口",
+      "distinct_outcome": "可安全复用的规范录制准备状态",
+      "mechanism": "prepared-replay"
+    },
+    {
+      "id": "operator-decision",
+      "anchor": "pairing.resolve",
+      "entry": "证据状态入口",
+      "distinct_outcome": "给出不同观测可用性假设下的值班取舍",
+      "mechanism": "operator-decision"
+    },
+    {
+      "id": "selected-continuity",
+      "anchor": "aggregation.elect",
+      "entry": "稳定获选排序",
+      "distinct_outcome": "候补较大时持续承载的策略行为",
+      "mechanism": "selected-continuity"
+    },
+    {
+      "id": "archival-receipt",
+      "anchor": "receipts.verify",
+      "entry": "交接复算入口",
+      "distinct_outcome": "含降级遥测的复核操作说明",
+      "mechanism": "archival-receipt"
+    }
+  ],
+  "tension_points": [
+    {
+      "workflow_id": "intake",
+      "description": "录制行排序不得改变身份，重复故障不能被覆盖",
+      "observable_failure": "同刻同端口重复会拒绝写入"
+    },
+    {
+      "workflow_id": "reopen",
+      "description": "相同标题仍可能对应不同端口记录",
+      "observable_failure": "未知标识返回未找到"
+    },
+    {
+      "workflow_id": "pairing",
+      "description": "本端显示同步仍无法证明对端已承认相同的键",
+      "observable_failure": "声明冲突的端口不得成为候选"
+    },
+    {
+      "workflow_id": "election",
+      "description": "组总容量与成员数是两个独立判断量",
+      "observable_failure": "没有获选组时活动流显示受阻"
+    },
+    {
+      "workflow_id": "timeline",
+      "description": "端口与流可在同秒各自发生变化，不能读取半应用的状态",
+      "observable_failure": "超出录制终点的观测视图拒绝"
+    },
+    {
+      "workflow_id": "load",
+      "description": "另一方向仍可有剩余容量，单个方向出口仍可能超额",
+      "observable_failure": "截止时刻不再出现已结束的流"
+    },
+    {
+      "workflow_id": "counters",
+      "description": "计数区间可能跨越协商变化，无法当成某刻单流预测",
+      "observable_failure": "复位或缺样保留状态且无伪造速率"
+    },
+    {
+      "workflow_id": "trial",
+      "description": "单端限用必须影响双端配对，候选状态不能泄漏回录制",
+      "observable_failure": "限用未录制端口时拒绝请求"
+    },
+    {
+      "workflow_id": "seal",
+      "description": "规则版本及输入与摘要必须指向同一次计算",
+      "observable_failure": "未知证据标识返回未找到"
+    },
+    {
+      "workflow_id": "handoff",
+      "description": "原料可解析且某字段被篡改时仍须完整失败",
+      "observable_failure": "被改动的交接件不得留下部分写入"
+    },
+    {
+      "workflow_id": "export",
+      "description": "无活动负载与不存在可承载组需要从导出中区别",
+      "observable_failure": "不存在的录制标识拒绝导出"
+    }
+  ],
+  "prompt_anchors": [
+    {
+      "id": "staggered-cutover",
+      "task_type": "功能开发",
+      "capability_family": "partner-state",
+      "subject": "pair",
+      "state": "计划切换",
+      "invariant": "每个独立配置动作后都检查双端及关键流",
+      "observable": "返回可执行动作序列或覆盖完整的不可行结论",
+      "primary_mechanism": "policy_rules",
+      "extension_seam_id": "partner-state",
+      "workflow_ids": [
+        "pairing"
+      ],
+      "source_anchors": [
+        "cablequorum/pairing.py",
+        "cablequorum/aggregation.py",
+        "cablequorum/distribution.py",
+        "cablequorum/policy.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cablequorum/pairing.py",
+          "cablequorum/aggregation.py",
+          "cablequorum/distribution.py",
+          "cablequorum/policy.py"
+        ],
+        "functions": [
+          "assess",
+          "elect",
+          "distribute"
+        ]
+      }
+    },
+    {
+      "id": "hash-attribution",
+      "task_type": "功能开发",
+      "capability_family": "bucket-projection",
+      "subject": "flow",
+      "state": "稀疏出口采样",
+      "invariant": "观测缺测和候选冲突分别处理",
+      "observable": "输出双向残余候选、反证和有区分力的加测输入",
+      "primary_mechanism": "policy_rules",
+      "extension_seam_id": "bucket-projection",
+      "workflow_ids": [
+        "load"
+      ],
+      "source_anchors": [
+        "cablequorum/hashing.py",
+        "cablequorum/distribution.py",
+        "cablequorum/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cablequorum/hashing.py",
+          "cablequorum/distribution.py",
+          "cablequorum/replay.py"
+        ],
+        "functions": [
+          "bucket",
+          "distribute",
+          "frames"
+        ]
+      }
+    },
+    {
+      "id": "domain-survival",
+      "task_type": "功能开发",
+      "capability_family": "fault-projection",
+      "subject": "aggregator",
+      "state": "共享电源失效",
+      "invariant": "获选变化后重新判断关键流是否超额",
+      "observable": "给出必需失效集合和可查来源",
+      "primary_mechanism": "capacity",
+      "extension_seam_id": "fault-projection",
+      "workflow_ids": [
+        "trial"
+      ],
+      "source_anchors": [
+        "cablequorum/policy.py",
+        "cablequorum/comparison.py",
+        "cablequorum/aggregation.py",
+        "cablequorum/distribution.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cablequorum/policy.py",
+          "cablequorum/comparison.py",
+          "cablequorum/aggregation.py",
+          "cablequorum/distribution.py"
+        ],
+        "functions": [
+          "disabled",
+          "compare",
+          "elect"
+        ]
+      }
+    },
+    {
+      "id": "telemetry-reconcile",
+      "task_type": "功能开发",
+      "capability_family": "counter-window",
+      "subject": "sample",
+      "state": "不同时刻自然窗口",
+      "invariant": "双方配对和采样代共同限制计数可比区间",
+      "observable": "输出可比区间、差值上下界和不明原因",
+      "primary_mechanism": "time_semantics",
+      "extension_seam_id": "counter-window",
+      "workflow_ids": [
+        "counters"
+      ],
+      "source_anchors": [
+        "cablequorum/counters.py",
+        "cablequorum/pairing.py",
+        "cablequorum/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cablequorum/counters.py",
+          "cablequorum/pairing.py",
+          "cablequorum/replay.py"
+        ],
+        "functions": [
+          "measurement",
+          "resolve",
+          "frames"
+        ]
+      }
+    },
+    {
+      "id": "carrier-settle",
+      "task_type": "功能优化",
+      "capability_family": "carrier-transition",
+      "subject": "aggregator",
+      "state": "承载恢复过程",
+      "invariant": "恢复等待受无资格时段和同刻更新影响",
+      "observable": "时间轴和方向流在同一恢复边界生效",
+      "primary_mechanism": "state_machine",
+      "extension_seam_id": "carrier-transition",
+      "workflow_ids": [
+        "timeline"
+      ],
+      "source_anchors": [
+        "cablequorum/clock.py",
+        "cablequorum/aggregation.py",
+        "cablequorum/replay.py",
+        "cablequorum/distribution.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cablequorum/clock.py",
+          "cablequorum/aggregation.py",
+          "cablequorum/replay.py",
+          "cablequorum/distribution.py"
+        ],
+        "functions": [
+          "boundaries",
+          "elect",
+          "frames"
+        ]
+      }
+    },
+    {
+      "id": "pinned-drain",
+      "task_type": "功能优化",
+      "capability_family": "assignment-history",
+      "subject": "plan",
+      "state": "端口排空",
+      "invariant": "在途流只可留在仍实际合格的出口",
+      "observable": "显示保留、改道和真正退出的时点",
+      "primary_mechanism": "resource_lifecycle",
+      "extension_seam_id": "assignment-history",
+      "workflow_ids": [
+        "trial"
+      ],
+      "source_anchors": [
+        "cablequorum/policy.py",
+        "cablequorum/pairing.py",
+        "cablequorum/distribution.py",
+        "cablequorum/comparison.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cablequorum/policy.py",
+          "cablequorum/pairing.py",
+          "cablequorum/distribution.py",
+          "cablequorum/comparison.py"
+        ],
+        "functions": [
+          "disabled",
+          "resolve",
+          "distribute"
+        ]
+      }
+    },
+    {
+      "id": "counter-wrap",
+      "task_type": "功能优化",
+      "capability_family": "counter-width",
+      "subject": "sample",
+      "state": "位宽计数增长或下降",
+      "invariant": "端口容量上界决定合法增量是否唯一",
+      "observable": "单向速率、歧义或复位可追踪",
+      "primary_mechanism": "error_propagation",
+      "extension_seam_id": "counter-width",
+      "workflow_ids": [
+        "counters"
+      ],
+      "source_anchors": [
+        "cablequorum/ports.py",
+        "cablequorum/counters.py",
+        "cablequorum/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cablequorum/ports.py",
+          "cablequorum/counters.py",
+          "cablequorum/replay.py"
+        ],
+        "functions": [
+          "observation",
+          "measurement",
+          "frames"
+        ]
+      }
+    },
+    {
+      "id": "membership-oracle",
+      "task_type": "质量保障",
+      "capability_family": "finite-state-input",
+      "subject": "observation",
+      "state": "有限双端状态序列",
+      "invariant": "配对和组选择共同决定流能否有出口",
+      "observable": "对公开 HTTP 返回的成员资格和承载执行独立验证",
+      "primary_mechanism": "policy_rules",
+      "extension_seam_id": "finite-state-input",
+      "workflow_ids": [
+        "pairing"
+      ],
+      "source_anchors": [
+        "cablequorum/capture.py",
+        "cablequorum/pairing.py",
+        "cablequorum/aggregation.py",
+        "cablequorum/replay.py",
+        "cablequorum/distribution.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cablequorum/capture.py",
+          "cablequorum/pairing.py",
+          "cablequorum/aggregation.py",
+          "cablequorum/replay.py",
+          "cablequorum/distribution.py"
+        ],
+        "functions": [
+          "normalize",
+          "resolve",
+          "elect",
+          "frames"
+        ]
+      }
+    },
+    {
+      "id": "replay-ownership",
+      "task_type": "代码重构",
+      "capability_family": "prepared-replay",
+      "subject": "capture",
+      "state": "历史帧和候选交错查询",
+      "invariant": "准备数据容许共享而逐帧游标和派生结果必须隔离",
+      "observable": "HTTP 调用结构可复用且旧交接摘要保持一致",
+      "primary_mechanism": "snapshot_consistency",
+      "extension_seam_id": "prepared-replay",
+      "workflow_ids": [
+        "handoff"
+      ],
+      "source_anchors": [
+        "cablequorum/clock.py",
+        "cablequorum/counters.py",
+        "cablequorum/replay.py",
+        "cablequorum/comparison.py",
+        "cablequorum/receipts.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cablequorum/clock.py",
+          "cablequorum/counters.py",
+          "cablequorum/replay.py",
+          "cablequorum/comparison.py",
+          "cablequorum/receipts.py"
+        ],
+        "functions": [
+          "observation_index",
+          "sample_index",
+          "frames",
+          "compare",
+          "verify"
+        ]
+      }
+    },
+    {
+      "id": "silent-member-decision",
+      "task_type": "技术讨论",
+      "capability_family": "operator-decision",
+      "subject": "port",
+      "state": "持续沉默或延迟观测",
+      "invariant": "判成旧值或未知会改变承载和受影响的方向流",
+      "observable": "留下可被接班人复算的降级策略决策",
+      "primary_mechanism": "time_semantics",
+      "extension_seam_id": "operator-decision",
+      "workflow_ids": [
+        "pairing"
+      ],
+      "source_anchors": [
+        "cablequorum/pairing.py",
+        "cablequorum/aggregation.py",
+        "cablequorum/distribution.py",
+        "cablequorum/counters.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cablequorum/pairing.py",
+          "cablequorum/aggregation.py",
+          "cablequorum/distribution.py",
+          "cablequorum/counters.py"
+        ],
+        "functions": [
+          "assess",
+          "elect",
+          "distribute",
+          "measurement"
+        ]
+      }
+    },
+    {
+      "id": "standby-member-preference",
+      "task_type": "功能优化",
+      "capability_family": "selected-continuity",
+      "subject": "aggregator",
+      "state": "当前与候补组共存",
+      "invariant": "优先延续承载仅当持续覆盖最低资格",
+      "observable": "获选变化和对应的流重排可复核",
+      "primary_mechanism": "ranking_reorder",
+      "extension_seam_id": "selected-continuity",
+      "workflow_ids": [
+        "election"
+      ],
+      "source_anchors": [
+        "cablequorum/aggregation.py",
+        "cablequorum/replay.py",
+        "cablequorum/distribution.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cablequorum/aggregation.py",
+          "cablequorum/replay.py",
+          "cablequorum/distribution.py"
+        ],
+        "functions": [
+          "elect",
+          "frames",
+          "distribute"
+        ]
+      }
+    },
+    {
+      "id": "operator-evidence-guidance",
+      "task_type": "项目维护",
+      "capability_family": "archival-receipt",
+      "subject": "receipt",
+      "state": "部分采样交接",
+      "invariant": "复算预测与计数证据只有各自的证据范围",
+      "observable": "用合成数据说明允许签署的结论",
+      "primary_mechanism": "versioning_audit",
+      "extension_seam_id": "archival-receipt",
+      "workflow_ids": [
+        "handoff"
+      ],
+      "source_anchors": [
+        "cablequorum/receipts.py",
+        "cablequorum/counters.py",
+        "cablequorum/load_export.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cablequorum/receipts.py",
+          "cablequorum/counters.py",
+          "cablequorum/load_export.py"
+        ],
+        "functions": [
+          "verify",
+          "measurement",
+          "render"
+        ]
+      }
+    }
+  ]
+}

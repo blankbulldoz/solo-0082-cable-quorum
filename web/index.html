@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>合缆 · 链路聚合检修</title>
+  <link rel="stylesheet" href="/web/core.css">
+  <link rel="stylesheet" href="/web/workbench.css">
+  <link rel="stylesheet" href="/web/evidence.css">
+  <script type="module" src="/web/app.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="mast-inner">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><div><strong>合缆</strong><span>链路聚合检修</span></div></div>
+      <nav aria-label="工作区">
+        <button type="button" data-pane="overview" aria-current="page">端口复核</button>
+        <button type="button" data-pane="trial">检修试算</button>
+        <button type="button" data-pane="handoff">交接件</button>
+      </nav>
+      <label class="button import-button">导入录制<input type="file" id="capture-file" accept=".json,application/json"></label>
+    </div>
+  </header>
+  <main>
+    <section class="headline" aria-label="当前录制">
+      <div>
+        <p class="eyebrow">链路聚合记录</p>
+        <h1 id="record-title">选择一份端口录制</h1>
+        <p id="record-subtitle" class="muted">载入演示录制或导入双端观测文件。</p>
+      </div>
+      <div class="record-controls">
+        <label for="captures" class="sr-only">已保存的录制</label>
+        <select id="captures"><option value="">选择已保存录制</option></select>
+        <button type="button" id="demo" class="primary">载入演示录制</button>
+      </div>
+    </section>
+    <p id="notice" class="notice" role="status" hidden></p>
+    <section id="overview" class="pane" aria-label="端口复核">
+      <div class="surface clock">
+        <div class="section-head"><h2>承载时间轴</h2><output id="tick-label" aria-live="polite">—</output></div>
+        <div class="time-controls">
+          <button type="button" id="prev" aria-label="上一个观测点" disabled>‹</button>
+          <div id="boundary-list" class="boundary-list" aria-label="观测边界"><p class="muted">等待录制</p></div>
+          <button type="button" id="next" aria-label="下一个观测点" disabled>›</button>
+        </div>
+      </div>
+      <div class="review-grid">
+        <section class="surface topology" aria-labelledby="topology-title">
+          <div class="section-head"><h2 id="topology-title">双端聚合</h2><span id="carrier" class="badge neutral">待载入</span></div>
+          <div id="port-board" class="port-board"><p class="muted">此处显示获选组、候补组和未就绪端口。</p></div>
+        </section>
+        <section class="surface load-panel" aria-labelledby="load-title">
+          <div class="section-head"><h2 id="load-title">方向负载</h2><span class="muted unit">Mbps</span></div>
+          <div id="loads"><p class="muted">载入录制以查看分流。</p></div>
+        </section>
+      </div>
+      <div class="review-grid evidence-grid">
+        <section class="surface" aria-labelledby="flow-title">
+          <div class="section-head"><h2 id="flow-title">当刻流量</h2><span class="muted unit">Mbps</span></div>
+          <div id="flows" class="table-scroll"><p class="muted">暂无活动流</p></div>
+        </section>
+        <section class="surface" aria-labelledby="counter-title">
+          <div class="section-head"><h2 id="counter-title">端口计数证据</h2><span class="muted unit">Mbps</span></div>
+          <div id="counters" class="table-scroll"><p class="muted">暂无采样</p></div>
+        </section>
+      </div>
+    </section>
+    <section id="trial" class="pane" hidden aria-label="检修试算">
+      <div class="trial-grid">
+        <form id="trial-form" class="surface editor">
+          <div class="section-head"><h2>检修候选</h2><button type="button" id="sample-plan" class="text-button">装入演示候选</button></div>
+          <div class="policy-fields">
+            <label>最少成员数<input id="min-links" type="number" min="1" max="32" value="2" required></label>
+            <label>西端哈希<select id="hash-west"><option value="l2">二层</option><option value="l3">三层</option><option value="l4" selected>四层</option></select></label>
+            <label>东端哈希<select id="hash-east"><option value="l2">二层</option><option value="l3" selected>三层</option><option value="l4">四层</option></select></label>
+          </div>
+          <div class="section-head line"><h3>端口限用区间</h3><button type="button" id="add-window" class="text-button">添加区间</button></div>
+          <div id="windows"></div>
+          <button type="submit" class="primary">计算变化</button>
+        </form>
+        <section class="surface trial-result">
+          <div class="section-head"><h2>承载与分流变化</h2><button type="button" id="seal" disabled>封存本次试算</button></div>
+          <div id="trial-result"><p class="muted">填写候选后计算，逐个边界查看对照。</p></div>
+        </section>
+      </div>
+    </section>
+    <section id="handoff" class="pane surface" hidden aria-label="交接件">
+      <div class="section-head"><h2>封存的交接件</h2><div class="row-actions"><a id="csv-link" class="button" hidden download="cable-quorum-loads.csv">下载负载 CSV</a><label class="button">导入并复算<input type="file" id="receipt-file" accept=".json,application/json"></label></div></div>
+      <div id="receipts"><p class="muted">暂无封存件</p></div>
+    </section>
+  </main>
+  <footer><span>合缆</span><span>录制数据 · 本机离线试算</span></footer>
+</body>
+</html>

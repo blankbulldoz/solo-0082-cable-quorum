@@ -1,0 +1,316 @@
+{
+  "project_name": "合缆",
+  "project_shape": "fullstack",
+  "description": "双端链路聚合检修及交接 Web 工作台",
+  "modules": [
+    {
+      "id": "http",
+      "responsibility": "回环 HTTP、文件上传和路由",
+      "paths": [
+        "cablequorum/server.py",
+        "cablequorum/routes.py"
+      ]
+    },
+    {
+      "id": "intake",
+      "responsibility": "录制结构、端口引用和流字段规范化",
+      "paths": [
+        "cablequorum/capture.py",
+        "cablequorum/values.py",
+        "cablequorum/ports.py",
+        "cablequorum/flows.py"
+      ]
+    },
+    {
+      "id": "clock",
+      "responsibility": "观测批次、边界和时点重放",
+      "paths": [
+        "cablequorum/clock.py",
+        "cablequorum/replay.py",
+        "cablequorum/timeline.py"
+      ]
+    },
+    {
+      "id": "qualification",
+      "responsibility": "双端声明和物理属性的配对证据",
+      "paths": [
+        "cablequorum/pairing.py"
+      ]
+    },
+    {
+      "id": "election",
+      "responsibility": "候补聚合组排序和获选后的承载门槛",
+      "paths": [
+        "cablequorum/aggregation.py"
+      ]
+    },
+    {
+      "id": "direction",
+      "responsibility": "按发送端选成员、归集出口负载",
+      "paths": [
+        "cablequorum/hashing.py",
+        "cablequorum/distribution.py",
+        "cablequorum/load_export.py"
+      ]
+    },
+    {
+      "id": "measurement",
+      "responsibility": "逐端口维护采样代和自然差分窗口",
+      "paths": [
+        "cablequorum/counters.py"
+      ]
+    },
+    {
+      "id": "trial",
+      "responsibility": "限用边界、策略和双投影对照",
+      "paths": [
+        "cablequorum/policy.py",
+        "cablequorum/comparison.py"
+      ]
+    },
+    {
+      "id": "archive",
+      "responsibility": "稳定身份、SQL 写入、交接封存和复验",
+      "paths": [
+        "cablequorum/canonical.py",
+        "cablequorum/storage.py",
+        "cablequorum/receipts.py"
+      ]
+    },
+    {
+      "id": "workbench",
+      "responsibility": "组合领域流程供 Web 调用",
+      "paths": [
+        "cablequorum/service.py"
+      ]
+    },
+    {
+      "id": "browser",
+      "responsibility": "端口、方向流、检修表单和交接的中文交互",
+      "paths": [
+        "web/index.html",
+        "web/app.js"
+      ]
+    }
+  ],
+  "workflows": [
+    {
+      "id": "intake",
+      "name": "导入双端录制",
+      "entry": "POST /api/captures",
+      "module_ids": [
+        "http",
+        "intake",
+        "workbench",
+        "archive"
+      ],
+      "steps": [
+        "核验端口、流与观测的结构和唯一性",
+        "排序规范内容并持久化"
+      ],
+      "success": "重排输入得到同一个内容标识",
+      "failure": "同刻同端口重复会拒绝写入",
+      "verification": "python3 -m cablequorum.verify intake"
+    },
+    {
+      "id": "reopen",
+      "name": "查找并重开已保存录制",
+      "entry": "GET /api/captures、GET /api/captures/<id>",
+      "module_ids": [
+        "browser",
+        "http",
+        "archive"
+      ],
+      "steps": [
+        "读取按标题及标识排序的索引",
+        "按完整标识取回当时的规范录制"
+      ],
+      "success": "系统标识和承载策略和录制一致",
+      "failure": "未知标识返回未找到",
+      "verification": "python3 -m cablequorum.verify reopen"
+    },
+    {
+      "id": "pairing",
+      "name": "逐端核对配对资格",
+      "entry": "GET /api/pairs",
+      "module_ids": [
+        "http",
+        "clock",
+        "qualification",
+        "intake",
+        "workbench"
+      ],
+      "steps": [
+        "把同刻端口更新一起推进",
+        "查互指、同步和聚合键对"
+      ],
+      "success": "能区分本端失步、对端等待和键冲突",
+      "failure": "声明冲突的端口不得成为候选",
+      "verification": "python3 -m cablequorum.verify pairing"
+    },
+    {
+      "id": "election",
+      "name": "判定获选组和承载门槛",
+      "entry": "GET /api/frame",
+      "module_ids": [
+        "clock",
+        "qualification",
+        "election",
+        "direction",
+        "workbench"
+      ],
+      "steps": [
+        "按双端键及速率把资格成员分组",
+        "稳定选组后判定最低成员数"
+      ],
+      "success": "失步后可转入另一组并恢复承载",
+      "failure": "没有获选组时活动流显示受阻",
+      "verification": "python3 -m cablequorum.verify election"
+    },
+    {
+      "id": "timeline",
+      "name": "复核跨观测边界的承载",
+      "entry": "GET /api/timeline",
+      "module_ids": [
+        "intake",
+        "clock",
+        "election",
+        "direction",
+        "workbench"
+      ],
+      "steps": [
+        "合并流起止、端口观测和采样时点",
+        "抽取组容量、活动流和受阻速率"
+      ],
+      "success": "结束刻不会延续已终止流",
+      "failure": "超出录制终点的观测视图拒绝",
+      "verification": "python3 -m cablequorum.verify timeline"
+    },
+    {
+      "id": "load",
+      "name": "追查方向流哈希落点",
+      "entry": "GET /api/loads",
+      "module_ids": [
+        "clock",
+        "election",
+        "direction",
+        "workbench"
+      ],
+      "steps": [
+        "从可承载组提取按发送端排序的成员",
+        "归集方向流出口负载和超额"
+      ],
+      "success": "活动流和成员负载逐方向守恒",
+      "failure": "截止时刻不再出现已结束的流",
+      "verification": "python3 -m cablequorum.verify load"
+    },
+    {
+      "id": "counters",
+      "name": "查看端口计数自然区间",
+      "entry": "GET /api/counters",
+      "module_ids": [
+        "intake",
+        "clock",
+        "measurement",
+        "workbench"
+      ],
+      "steps": [
+        "按端口寻找当前及前一采样",
+        "只对同代非下降窗口换算 Mbps"
+      ],
+      "success": "采样窗口和原始时刻一致",
+      "failure": "复位或缺样保留状态且无伪造速率",
+      "verification": "python3 -m cablequorum.verify counters"
+    },
+    {
+      "id": "trial",
+      "name": "重放检修候选的分流影响",
+      "entry": "POST /api/compare",
+      "module_ids": [
+        "trial",
+        "clock",
+        "qualification",
+        "election",
+        "direction",
+        "workbench"
+      ],
+      "steps": [
+        "合并候选限用边界与录制边界",
+        "比较获选组、门槛、出口和各方向流"
+      ],
+      "success": "第 5 秒可见候选超额，原始录制仍可单独复核",
+      "failure": "限用未录制端口时拒绝请求",
+      "verification": "python3 -m cablequorum.verify trial"
+    },
+    {
+      "id": "seal",
+      "name": "封存转换可复算证据",
+      "entry": "POST /api/seal、GET /api/receipts/<id>",
+      "module_ids": [
+        "archive",
+        "workbench",
+        "trial",
+        "clock",
+        "direction"
+      ],
+      "steps": [
+        "用规范录制和候选重放派生证据摘要",
+        "按内容保存并由完整标识取回"
+      ],
+      "success": "等价封存重复调用只有一份记录",
+      "failure": "未知证据标识返回未找到",
+      "verification": "python3 -m cablequorum.verify seal"
+    },
+    {
+      "id": "handoff",
+      "name": "复算交接件并接收录制",
+      "entry": "POST /api/verify",
+      "module_ids": [
+        "archive",
+        "intake",
+        "trial",
+        "clock",
+        "workbench"
+      ],
+      "steps": [
+        "规范化并重放封存内容",
+        "比较原件后在同一事务保存录制和证据"
+      ],
+      "success": "空工作区接收完整可重开的录制",
+      "failure": "被改动的交接件不得留下部分写入",
+      "verification": "python3 -m cablequorum.verify handoff"
+    },
+    {
+      "id": "export",
+      "name": "导出录制逐端负载",
+      "entry": "GET /api/export",
+      "module_ids": [
+        "clock",
+        "election",
+        "direction",
+        "archive",
+        "workbench"
+      ],
+      "steps": [
+        "从录制复算逐刻成员及负载",
+        "按方向输出行并保留空承载行"
+      ],
+      "success": "导出可定位候补组接管后的出口",
+      "failure": "不存在的录制标识拒绝导出",
+      "verification": "python3 -m cablequorum.verify export"
+    }
+  ],
+  "complexity": {
+    "mechanisms": [
+      "规范记录内容标识",
+      "同刻双端观测批量应用",
+      "对端互指与键一致性核验",
+      "按速率分组与确定性选举",
+      "获选组最少成员承载门槛",
+      "方向哈希及出口负载投影",
+      "同端口同代计数窗口",
+      "半开检修叠加和双侧比较",
+      "交接件独立复算与原子接收"
+    ]
+  }
+}
