@@ -1,0 +1,577 @@
+{
+  "package": "pkg-b-dual-member",
+  "handover_label": "包 B · 约定方向可双端核验，计划中另一成员缺互认；附缺对端观测变体",
+  "title": "河湾汇聚·双新成员割接交接",
+  "systems": {
+    "west": "HW-WEST-B",
+    "east": "HW-EAST-B"
+  },
+  "desensitization": "全部设备/端口/地址/MAC/采集代均为合成脱敏值；IP 取自 RFC 5737 文档段",
+  "sealed": {
+    "file": "01-sealed-receipt.json",
+    "receipt_id": "693922cef258e85a9f0b53d4eb39c2c05130e793a2f6e01660219a1d6e1c4ccc",
+    "capture_id": "773873a7cb24cc7ec3600f56783de4ddbb81908910982f490b268744aee7acfa",
+    "result_id": "1918fc0535d346b21eeed0039687db47d0331d01d6803ade0c57286f94e156ea",
+    "model": "cq-1",
+    "plan_file": "plan-input.json",
+    "plan": {
+      "min_links": 2,
+      "hash": {
+        "west": "l4",
+        "east": "l3"
+      },
+      "disabled": [
+        {
+          "side": "west",
+          "port": "w01",
+          "start": 15,
+          "end": 45
+        }
+      ]
+    },
+    "trial_findings": [
+      {
+        "tick": 0,
+        "base_status": "up",
+        "base_group": "21:32:1000",
+        "base_members": 3,
+        "base_blocked_mbps": 0,
+        "candidate_status": "up",
+        "candidate_group": "21:32:1000",
+        "candidate_members": 3,
+        "candidate_capacity": 3000,
+        "candidate_blocked_mbps": 0,
+        "changed_flows": []
+      },
+      {
+        "tick": 15,
+        "base_status": "up",
+        "base_group": "21:32:1000",
+        "base_members": 3,
+        "base_blocked_mbps": 0,
+        "candidate_status": "up",
+        "candidate_group": "21:32:1000",
+        "candidate_members": 2,
+        "candidate_capacity": 2000,
+        "candidate_blocked_mbps": 0,
+        "changed_flows": [
+          {
+            "id": "hw-anchor-b",
+            "old_port": "w01",
+            "new_port": "w20",
+            "old_status": "forwarded",
+            "new_status": "forwarded"
+          },
+          {
+            "id": "hw-return-b",
+            "old_port": "e20",
+            "new_port": "e21",
+            "old_status": "forwarded",
+            "new_status": "forwarded"
+          }
+        ]
+      },
+      {
+        "tick": 45,
+        "base_status": "up",
+        "base_group": "21:32:1000",
+        "base_members": 3,
+        "base_blocked_mbps": 0,
+        "candidate_status": "up",
+        "candidate_group": "21:32:1000",
+        "candidate_members": 3,
+        "candidate_capacity": 3000,
+        "candidate_blocked_mbps": 0,
+        "changed_flows": []
+      },
+      {
+        "tick": 60,
+        "base_status": "up",
+        "base_group": "21:32:1000",
+        "base_members": 3,
+        "base_blocked_mbps": 0,
+        "candidate_status": "up",
+        "candidate_group": "21:32:1000",
+        "candidate_members": 3,
+        "candidate_capacity": 3000,
+        "candidate_blocked_mbps": 0,
+        "changed_flows": []
+      }
+    ]
+  },
+  "scenarios": [
+    {
+      "id": "B-main",
+      "label": "主包：M1 方向 L3 可签；M2 缺 e21 互认",
+      "capture_file": "packages/pkg-b-dual-member/02-later-capture.json",
+      "capture_id": "a0a4cf40d82d1aff0aa1e746c6f21d1537ca779138f5408f2efb0e97e3d90930",
+      "horizon": 150,
+      "min_links": 2,
+      "hash": {
+        "west": "l4",
+        "east": "l3"
+      },
+      "csv": {
+        "file": "packages/pkg-b-dual-member/03-forwarded-load.csv",
+        "sha256": "dbe3f03df6f1920a3a09ab7ffcfb3eb7a1eb4e4930f346b8df8ce3db975bce29",
+        "bytes": 799
+      },
+      "decision_tick": 75,
+      "window": [
+        60,
+        90
+      ],
+      "aggregate_at_decision": {
+        "status": "up",
+        "selected_id": "21:32:1000",
+        "selected_members": 2,
+        "min_links": 2
+      },
+      "agree_flow": {
+        "id": "hw-agree-b",
+        "status": "forwarded",
+        "port": "w20",
+        "peer": "e20",
+        "bucket": 1,
+        "load_row": {
+          "rate": 260,
+          "capacity": 1000,
+          "excess": 0,
+          "flows": [
+            "hw-agree-b"
+          ]
+        }
+      },
+      "members": [
+        {
+          "role": "agreed-member-M1",
+          "west_port": "w20",
+          "east_port": "e20",
+          "pair_status_at_decision": {
+            "w20": "ready",
+            "e20": "ready"
+          },
+          "window": [
+            60,
+            90
+          ],
+          "west_counter_at_end": {
+            "status": "measured",
+            "window": [
+              60,
+              90
+            ],
+            "epoch": "hw-w20-g3",
+            "tx_bytes": 975000000,
+            "rx_bytes": 525000000,
+            "tx_mbps": 260.0,
+            "rx_mbps": 140.0
+          },
+          "east_counter_at_end": {
+            "status": "measured",
+            "window": [
+              60,
+              90
+            ],
+            "epoch": "hw-e20-g3",
+            "tx_bytes": 525000000,
+            "rx_bytes": 975000000,
+            "tx_mbps": 140.0,
+            "rx_mbps": 260.0
+          },
+          "west_counter_at_start_status": "first",
+          "east_counter_at_start_status": "first"
+        },
+        {
+          "role": "planned-member-M2-silent-peer",
+          "west_port": "w21",
+          "east_port": "e21",
+          "pair_status_at_decision": {
+            "w21": "peer_unknown",
+            "e21": "unseen"
+          },
+          "window": [
+            60,
+            90
+          ],
+          "west_counter_at_end": {
+            "status": "measured",
+            "window": [
+              60,
+              90
+            ],
+            "epoch": "hw-w21-g1",
+            "tx_bytes": 300000000,
+            "rx_bytes": 240000000,
+            "tx_mbps": 80.0,
+            "rx_mbps": 64.0
+          },
+          "east_counter_at_end": {
+            "status": "missing",
+            "window": null,
+            "epoch": null,
+            "tx_bytes": null,
+            "rx_bytes": null,
+            "tx_mbps": null,
+            "rx_mbps": null
+          },
+          "west_counter_at_start_status": "first",
+          "east_counter_at_start_status": "missing"
+        },
+        {
+          "role": "old-anchor",
+          "west_port": "w01",
+          "east_port": "e01",
+          "pair_status_at_decision": {
+            "w01": "ready",
+            "e01": "ready"
+          },
+          "window": [
+            60,
+            90
+          ],
+          "west_counter_at_end": {
+            "status": "measured",
+            "window": [
+              60,
+              90
+            ],
+            "epoch": "hw-w01-g1",
+            "tx_bytes": 675000000,
+            "rx_bytes": 525000000,
+            "tx_mbps": 180.0,
+            "rx_mbps": 140.0
+          },
+          "east_counter_at_end": {
+            "status": "missing",
+            "window": null,
+            "epoch": null,
+            "tx_bytes": null,
+            "rx_bytes": null,
+            "tx_mbps": null,
+            "rx_mbps": null
+          },
+          "west_counter_at_start_status": "first",
+          "east_counter_at_start_status": "missing"
+        }
+      ]
+    },
+    {
+      "id": "B-supplement-m2",
+      "label": "补证：e21 观测补齐后 M2 互认",
+      "capture_file": "packages/pkg-b-dual-member/supplement/05-later-capture-m2-recognized.json",
+      "capture_id": "af80694a83c418baf0d88f2d228d523bbe4b9c51fcf55fc6d5651932c1bbc5cc",
+      "horizon": 150,
+      "min_links": 2,
+      "hash": {
+        "west": "l4",
+        "east": "l3"
+      },
+      "csv": {
+        "file": null,
+        "sha256": "440184a7490f95677c0ed0ab3775b1493a423ecbba0ffd842ecb57258da3f70e",
+        "bytes": 1089
+      },
+      "decision_tick": 75,
+      "window": [
+        60,
+        90
+      ],
+      "aggregate_at_decision": {
+        "status": "up",
+        "selected_id": "21:32:1000",
+        "selected_members": 3,
+        "min_links": 2
+      },
+      "agree_flow": {
+        "id": "hw-agree-b",
+        "status": "forwarded",
+        "port": "w21",
+        "peer": "e21",
+        "bucket": 2,
+        "load_row": {
+          "rate": 260,
+          "capacity": 1000,
+          "excess": 0,
+          "flows": [
+            "hw-agree-b"
+          ]
+        }
+      },
+      "members": [
+        {
+          "role": "agreed-member-M1",
+          "west_port": "w20",
+          "east_port": "e20",
+          "pair_status_at_decision": {
+            "w20": "ready",
+            "e20": "ready"
+          },
+          "window": [
+            60,
+            90
+          ],
+          "west_counter_at_end": {
+            "status": "measured",
+            "window": [
+              60,
+              90
+            ],
+            "epoch": "hw-w20-g3",
+            "tx_bytes": 975000000,
+            "rx_bytes": 525000000,
+            "tx_mbps": 260.0,
+            "rx_mbps": 140.0
+          },
+          "east_counter_at_end": {
+            "status": "measured",
+            "window": [
+              60,
+              90
+            ],
+            "epoch": "hw-e20-g3",
+            "tx_bytes": 525000000,
+            "rx_bytes": 975000000,
+            "tx_mbps": 140.0,
+            "rx_mbps": 260.0
+          },
+          "west_counter_at_start_status": "first",
+          "east_counter_at_start_status": "first"
+        },
+        {
+          "role": "planned-member-M2-recognized",
+          "west_port": "w21",
+          "east_port": "e21",
+          "pair_status_at_decision": {
+            "w21": "ready",
+            "e21": "ready"
+          },
+          "window": [
+            60,
+            90
+          ],
+          "west_counter_at_end": {
+            "status": "measured",
+            "window": [
+              60,
+              90
+            ],
+            "epoch": "hw-w21-g1",
+            "tx_bytes": 300000000,
+            "rx_bytes": 240000000,
+            "tx_mbps": 80.0,
+            "rx_mbps": 64.0
+          },
+          "east_counter_at_end": {
+            "status": "missing",
+            "window": null,
+            "epoch": null,
+            "tx_bytes": null,
+            "rx_bytes": null,
+            "tx_mbps": null,
+            "rx_mbps": null
+          },
+          "west_counter_at_start_status": "first",
+          "east_counter_at_start_status": "missing"
+        }
+      ]
+    },
+    {
+      "id": "B-variant-no-peer",
+      "label": "B-Δ：约定出口缺对端观测，w20 仅 L1",
+      "capture_file": "packages/pkg-b-dual-member/variant-no-peer/02-later-capture-no-peer.json",
+      "capture_id": "09083bd23e453ee87de66781c90a2d0fb9a66f7005a0cbbb6877fae5ceb97b57",
+      "horizon": 150,
+      "min_links": 2,
+      "hash": {
+        "west": "l4",
+        "east": "l3"
+      },
+      "csv": {
+        "file": "packages/pkg-b-dual-member/variant-no-peer/03-forwarded-load-no-peer.csv",
+        "sha256": "548ca4d408a7783deebb7dc1f47724d5fa5fe75c0dd76da1ffbd07a8a148d685",
+        "bytes": 167
+      },
+      "decision_tick": 75,
+      "window": [
+        60,
+        90
+      ],
+      "aggregate_at_decision": {
+        "status": "below_min",
+        "selected_id": "21:32:1000",
+        "selected_members": 1,
+        "min_links": 2
+      },
+      "agree_flow": {
+        "id": "hw-agree-b",
+        "status": "blocked",
+        "port": null,
+        "peer": null,
+        "bucket": null,
+        "load_row": null
+      },
+      "members": [
+        {
+          "role": "agreed-egress-sender",
+          "west_port": "w20",
+          "east_port": "e20",
+          "pair_status_at_decision": {
+            "w20": "peer_unknown",
+            "e20": "unseen"
+          },
+          "window": [
+            60,
+            90
+          ],
+          "west_counter_at_end": {
+            "status": "measured",
+            "window": [
+              60,
+              90
+            ],
+            "epoch": "hw-w20-g3",
+            "tx_bytes": 975000000,
+            "rx_bytes": 525000000,
+            "tx_mbps": 260.0,
+            "rx_mbps": 140.0
+          },
+          "east_counter_at_end": {
+            "status": "measured",
+            "window": [
+              60,
+              90
+            ],
+            "epoch": "hw-e20-g3",
+            "tx_bytes": 525000000,
+            "rx_bytes": 975000000,
+            "tx_mbps": 140.0,
+            "rx_mbps": 260.0
+          },
+          "west_counter_at_start_status": "first",
+          "east_counter_at_start_status": "first"
+        },
+        {
+          "role": "planned-member-M2-silent-peer",
+          "west_port": "w21",
+          "east_port": "e21",
+          "pair_status_at_decision": {
+            "w21": "peer_unknown",
+            "e21": "unseen"
+          },
+          "window": [
+            60,
+            90
+          ],
+          "west_counter_at_end": {
+            "status": "measured",
+            "window": [
+              60,
+              90
+            ],
+            "epoch": "hw-w21-g1",
+            "tx_bytes": 300000000,
+            "rx_bytes": 240000000,
+            "tx_mbps": 80.0,
+            "rx_mbps": 64.0
+          },
+          "east_counter_at_end": {
+            "status": "missing",
+            "window": null,
+            "epoch": null,
+            "tx_bytes": null,
+            "rx_bytes": null,
+            "tx_mbps": null,
+            "rx_mbps": null
+          },
+          "west_counter_at_start_status": "first",
+          "east_counter_at_start_status": "missing"
+        }
+      ]
+    },
+    {
+      "id": "B-variant-peer-restored",
+      "label": "B-Δ 补证：e20 观测补回后恢复 L3",
+      "capture_file": "packages/pkg-b-dual-member/variant-no-peer/supplement/04-later-capture-peer-restored.json",
+      "capture_id": "a0a4cf40d82d1aff0aa1e746c6f21d1537ca779138f5408f2efb0e97e3d90930",
+      "horizon": 150,
+      "min_links": 2,
+      "hash": {
+        "west": "l4",
+        "east": "l3"
+      },
+      "csv": {
+        "file": "packages/pkg-b-dual-member/variant-no-peer/supplement/04-forwarded-load-peer-restored.csv",
+        "sha256": "dbe3f03df6f1920a3a09ab7ffcfb3eb7a1eb4e4930f346b8df8ce3db975bce29",
+        "bytes": 799
+      },
+      "decision_tick": 75,
+      "window": [
+        60,
+        90
+      ],
+      "aggregate_at_decision": {
+        "status": "up",
+        "selected_id": "21:32:1000",
+        "selected_members": 2,
+        "min_links": 2
+      },
+      "agree_flow": {
+        "id": "hw-agree-b",
+        "status": "forwarded",
+        "port": "w20",
+        "peer": "e20",
+        "bucket": 1,
+        "load_row": {
+          "rate": 260,
+          "capacity": 1000,
+          "excess": 0,
+          "flows": [
+            "hw-agree-b"
+          ]
+        }
+      },
+      "members": [
+        {
+          "role": "agreed-member-M1-restored",
+          "west_port": "w20",
+          "east_port": "e20",
+          "pair_status_at_decision": {
+            "w20": "ready",
+            "e20": "ready"
+          },
+          "window": [
+            60,
+            90
+          ],
+          "west_counter_at_end": {
+            "status": "measured",
+            "window": [
+              60,
+              90
+            ],
+            "epoch": "hw-w20-g3",
+            "tx_bytes": 975000000,
+            "rx_bytes": 525000000,
+            "tx_mbps": 260.0,
+            "rx_mbps": 140.0
+          },
+          "east_counter_at_end": {
+            "status": "measured",
+            "window": [
+              60,
+              90
+            ],
+            "epoch": "hw-e20-g3",
+            "tx_bytes": 525000000,
+            "rx_bytes": 975000000,
+            "tx_mbps": 140.0,
+            "rx_mbps": 260.0
+          },
+          "west_counter_at_start_status": "first",
+          "east_counter_at_start_status": "first"
+        }
+      ]
+    }
+  ]
+}

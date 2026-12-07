@@ -1,0 +1,6 @@
+tick,status,side,port,peer,mbps,capacity_mbps,excess_mbps,flow_ids
+0,below_min,,,,,,,
+60,below_min,,,,,,,
+75,below_min,,,,,,,
+90,below_min,,,,,,,
+150,below_min,,,,,,,

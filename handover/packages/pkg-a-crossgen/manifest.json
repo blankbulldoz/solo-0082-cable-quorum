@@ -1,0 +1,315 @@
+{
+  "package": "pkg-a-crossgen",
+  "handover_label": "包 A · 双端互认充分但一侧计数跨采集代",
+  "title": "砚桥枢纽·新成员入组交接演练",
+  "systems": {
+    "west": "YQ-WEST-A",
+    "east": "YQ-EAST-A"
+  },
+  "desensitization": "全部设备/端口/地址/MAC/采集代均为合成脱敏值；IP 取自 RFC 5737 文档段",
+  "sealed": {
+    "file": "01-sealed-receipt.json",
+    "receipt_id": "786ddd357fc29835defcfbe1b2b88a97ce59e3591c475c1d756f3850d23eee81",
+    "capture_id": "995581a5d83379d0fae45afcf89f4fc27797806995100f23bb0c950d797d19b9",
+    "result_id": "6f5f553397c57e2c989968e2ce0d263d31bd0a1ce9106338a418c318627c4d7f",
+    "model": "cq-1",
+    "plan_file": "plan-input.json",
+    "plan": {
+      "min_links": 2,
+      "hash": {
+        "west": "l4",
+        "east": "l3"
+      },
+      "disabled": [
+        {
+          "side": "west",
+          "port": "w01",
+          "start": 10,
+          "end": 30
+        }
+      ]
+    },
+    "trial_findings": [
+      {
+        "tick": 0,
+        "base_status": "up",
+        "base_group": "17:27:1000",
+        "base_members": 2,
+        "base_blocked_mbps": 0,
+        "candidate_status": "up",
+        "candidate_group": "17:27:1000",
+        "candidate_members": 2,
+        "candidate_capacity": 2000,
+        "candidate_blocked_mbps": 0,
+        "changed_flows": []
+      },
+      {
+        "tick": 10,
+        "base_status": "up",
+        "base_group": "17:27:1000",
+        "base_members": 2,
+        "base_blocked_mbps": 0,
+        "candidate_status": "below_min",
+        "candidate_group": "17:27:1000",
+        "candidate_members": 1,
+        "candidate_capacity": 0,
+        "candidate_blocked_mbps": 510,
+        "changed_flows": [
+          {
+            "id": "yq-agree-a",
+            "old_port": "w10",
+            "new_port": null,
+            "old_status": "forwarded",
+            "new_status": "blocked"
+          },
+          {
+            "id": "yq-anchor-a",
+            "old_port": "w01",
+            "new_port": null,
+            "old_status": "forwarded",
+            "new_status": "blocked"
+          },
+          {
+            "id": "yq-return-a",
+            "old_port": "e01",
+            "new_port": null,
+            "old_status": "forwarded",
+            "new_status": "blocked"
+          }
+        ]
+      },
+      {
+        "tick": 30,
+        "base_status": "up",
+        "base_group": "17:27:1000",
+        "base_members": 2,
+        "base_blocked_mbps": 0,
+        "candidate_status": "up",
+        "candidate_group": "17:27:1000",
+        "candidate_members": 2,
+        "candidate_capacity": 2000,
+        "candidate_blocked_mbps": 0,
+        "changed_flows": []
+      },
+      {
+        "tick": 40,
+        "base_status": "up",
+        "base_group": "17:27:1000",
+        "base_members": 2,
+        "base_blocked_mbps": 0,
+        "candidate_status": "up",
+        "candidate_group": "17:27:1000",
+        "candidate_members": 2,
+        "candidate_capacity": 2000,
+        "candidate_blocked_mbps": 0,
+        "changed_flows": []
+      }
+    ]
+  },
+  "scenarios": [
+    {
+      "id": "A-primary-crossgen",
+      "label": "主包：e10 计数跨采集代",
+      "capture_file": "packages/pkg-a-crossgen/02-later-capture.json",
+      "capture_id": "8657ef9be02c82d9c6e800ade9d63b30ad52dcaba41a1f4bffd3d01e7b8e5ded",
+      "horizon": 120,
+      "min_links": 2,
+      "hash": {
+        "west": "l4",
+        "east": "l3"
+      },
+      "csv": {
+        "file": "packages/pkg-a-crossgen/03-forwarded-load.csv",
+        "sha256": "38c781fe9e8da425209cca4468ddcd653fd75c05759110922eaf81621aef49f7",
+        "bytes": 645
+      },
+      "decision_tick": 90,
+      "window": [
+        60,
+        90
+      ],
+      "aggregate_at_decision": {
+        "status": "up",
+        "selected_id": "17:27:1000",
+        "selected_members": 2,
+        "min_links": 2
+      },
+      "agree_flow": {
+        "id": "yq-agree-a",
+        "status": "forwarded",
+        "port": "w10",
+        "peer": "e10",
+        "bucket": 1,
+        "load_row": {
+          "rate": 240,
+          "capacity": 1000,
+          "excess": 0,
+          "flows": [
+            "yq-agree-a"
+          ]
+        }
+      },
+      "members": [
+        {
+          "role": "new-member-N1",
+          "west_port": "w10",
+          "east_port": "e10",
+          "pair_status_at_decision": {
+            "w10": "ready",
+            "e10": "ready"
+          },
+          "window": [
+            60,
+            90
+          ],
+          "west_counter_at_end": {
+            "status": "measured",
+            "window": [
+              60,
+              90
+            ],
+            "epoch": "yq-w10-gen1",
+            "tx_bytes": 900000000,
+            "rx_bytes": 450000000,
+            "tx_mbps": 240.0,
+            "rx_mbps": 120.0
+          },
+          "east_counter_at_end": {
+            "status": "reset",
+            "window": [
+              60,
+              90
+            ],
+            "epoch": "yq-e10-gen2",
+            "tx_bytes": null,
+            "rx_bytes": null,
+            "tx_mbps": null,
+            "rx_mbps": null
+          },
+          "west_counter_at_start_status": "first",
+          "east_counter_at_start_status": "first"
+        },
+        {
+          "role": "old-anchor",
+          "west_port": "w01",
+          "east_port": "e01",
+          "pair_status_at_decision": {
+            "w01": "ready",
+            "e01": "ready"
+          },
+          "window": [
+            60,
+            90
+          ],
+          "west_counter_at_end": {
+            "status": "measured",
+            "window": [
+              60,
+              90
+            ],
+            "epoch": "yq-w01-gen1",
+            "tx_bytes": 562500000,
+            "rx_bytes": 450000000,
+            "tx_mbps": 150.0,
+            "rx_mbps": 120.0
+          },
+          "east_counter_at_end": {
+            "status": "missing",
+            "window": null,
+            "epoch": null,
+            "tx_bytes": null,
+            "rx_bytes": null,
+            "tx_mbps": null,
+            "rx_mbps": null
+          },
+          "west_counter_at_start_status": "first",
+          "east_counter_at_start_status": "missing"
+        }
+      ]
+    },
+    {
+      "id": "A-supplement-samegen",
+      "label": "补证后：e10 同代归档窗",
+      "capture_file": "packages/pkg-a-crossgen/supplement/04-later-capture-samegen.json",
+      "capture_id": "a90db7a97247d9f1fba6bee52f5b62b0d15d50af2635c205a88e42e3db89d68c",
+      "horizon": 120,
+      "min_links": 2,
+      "hash": {
+        "west": "l4",
+        "east": "l3"
+      },
+      "csv": {
+        "file": "packages/pkg-a-crossgen/supplement/04-forwarded-load-samegen.csv",
+        "sha256": "38c781fe9e8da425209cca4468ddcd653fd75c05759110922eaf81621aef49f7",
+        "bytes": 645
+      },
+      "decision_tick": 90,
+      "window": [
+        60,
+        90
+      ],
+      "aggregate_at_decision": {
+        "status": "up",
+        "selected_id": "17:27:1000",
+        "selected_members": 2,
+        "min_links": 2
+      },
+      "agree_flow": {
+        "id": "yq-agree-a",
+        "status": "forwarded",
+        "port": "w10",
+        "peer": "e10",
+        "bucket": 1,
+        "load_row": {
+          "rate": 240,
+          "capacity": 1000,
+          "excess": 0,
+          "flows": [
+            "yq-agree-a"
+          ]
+        }
+      },
+      "members": [
+        {
+          "role": "new-member-N1",
+          "west_port": "w10",
+          "east_port": "e10",
+          "pair_status_at_decision": {
+            "w10": "ready",
+            "e10": "ready"
+          },
+          "window": [
+            60,
+            90
+          ],
+          "west_counter_at_end": {
+            "status": "measured",
+            "window": [
+              60,
+              90
+            ],
+            "epoch": "yq-w10-gen1",
+            "tx_bytes": 900000000,
+            "rx_bytes": 450000000,
+            "tx_mbps": 240.0,
+            "rx_mbps": 120.0
+          },
+          "east_counter_at_end": {
+            "status": "measured",
+            "window": [
+              60,
+              90
+            ],
+            "epoch": "yq-e10-gen1",
+            "tx_bytes": 450000000,
+            "rx_bytes": 900000000,
+            "tx_mbps": 120.0,
+            "rx_mbps": 240.0
+          },
+          "west_counter_at_start_status": "first",
+          "east_counter_at_start_status": "first"
+        }
+      ]
+    }
+  ]
+}

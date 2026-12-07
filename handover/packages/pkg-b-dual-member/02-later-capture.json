@@ -1,0 +1,292 @@
+{
+  "format": 1,
+  "title": "河湾汇聚·双新成员割接交接",
+  "horizon": 150,
+  "systems": {
+    "west": "HW-WEST-B",
+    "east": "HW-EAST-B"
+  },
+  "ports": [
+    {
+      "side": "west",
+      "port": "w01"
+    },
+    {
+      "side": "east",
+      "port": "e01"
+    },
+    {
+      "side": "west",
+      "port": "w20"
+    },
+    {
+      "side": "east",
+      "port": "e20"
+    },
+    {
+      "side": "west",
+      "port": "w21"
+    },
+    {
+      "side": "east",
+      "port": "e21"
+    }
+  ],
+  "min_links": 2,
+  "hash": {
+    "west": "l4",
+    "east": "l3"
+  },
+  "observations": [
+    {
+      "tick": 0,
+      "side": "west",
+      "port": "w01",
+      "carrier": true,
+      "sync": true,
+      "collect": true,
+      "distribute": true,
+      "speed": 1000,
+      "key": 21,
+      "peer_system": "HW-EAST-B",
+      "peer_port": "e01",
+      "peer_key": 32
+    },
+    {
+      "tick": 0,
+      "side": "east",
+      "port": "e01",
+      "carrier": true,
+      "sync": true,
+      "collect": true,
+      "distribute": true,
+      "speed": 1000,
+      "key": 32,
+      "peer_system": "HW-WEST-B",
+      "peer_port": "w01",
+      "peer_key": 21
+    },
+    {
+      "tick": 0,
+      "side": "west",
+      "port": "w20",
+      "carrier": true,
+      "sync": true,
+      "collect": true,
+      "distribute": true,
+      "speed": 1000,
+      "key": 21,
+      "peer_system": "HW-EAST-B",
+      "peer_port": "e20",
+      "peer_key": 32
+    },
+    {
+      "tick": 0,
+      "side": "west",
+      "port": "w21",
+      "carrier": true,
+      "sync": true,
+      "collect": true,
+      "distribute": true,
+      "speed": 1000,
+      "key": 21,
+      "peer_system": "HW-EAST-B",
+      "peer_port": "e21",
+      "peer_key": 32
+    },
+    {
+      "tick": 0,
+      "side": "east",
+      "port": "e20",
+      "carrier": true,
+      "sync": true,
+      "collect": true,
+      "distribute": true,
+      "speed": 1000,
+      "key": 32,
+      "peer_system": "HW-WEST-B",
+      "peer_port": "w20",
+      "peer_key": 21
+    },
+    {
+      "tick": 75,
+      "side": "west",
+      "port": "w01",
+      "carrier": true,
+      "sync": true,
+      "collect": true,
+      "distribute": true,
+      "speed": 1000,
+      "key": 21,
+      "peer_system": "HW-EAST-B",
+      "peer_port": "e01",
+      "peer_key": 32
+    },
+    {
+      "tick": 75,
+      "side": "east",
+      "port": "e01",
+      "carrier": true,
+      "sync": true,
+      "collect": true,
+      "distribute": true,
+      "speed": 1000,
+      "key": 32,
+      "peer_system": "HW-WEST-B",
+      "peer_port": "w01",
+      "peer_key": 21
+    },
+    {
+      "tick": 75,
+      "side": "west",
+      "port": "w20",
+      "carrier": true,
+      "sync": true,
+      "collect": true,
+      "distribute": true,
+      "speed": 1000,
+      "key": 21,
+      "peer_system": "HW-EAST-B",
+      "peer_port": "e20",
+      "peer_key": 32
+    },
+    {
+      "tick": 75,
+      "side": "west",
+      "port": "w21",
+      "carrier": true,
+      "sync": true,
+      "collect": true,
+      "distribute": true,
+      "speed": 1000,
+      "key": 21,
+      "peer_system": "HW-EAST-B",
+      "peer_port": "e21",
+      "peer_key": 32
+    },
+    {
+      "tick": 75,
+      "side": "east",
+      "port": "e20",
+      "carrier": true,
+      "sync": true,
+      "collect": true,
+      "distribute": true,
+      "speed": 1000,
+      "key": 32,
+      "peer_system": "HW-WEST-B",
+      "peer_port": "w20",
+      "peer_key": 21
+    }
+  ],
+  "flows": [
+    {
+      "id": "hw-agree-b",
+      "side": "west",
+      "start": 0,
+      "end": 150,
+      "rate": 260,
+      "src": "192.0.2.21",
+      "dst": "198.51.100.60",
+      "sport": 30000,
+      "dport": 8443,
+      "protocol": "tcp",
+      "src_mac": "02:00:00:00:00:01",
+      "dst_mac": "02:00:00:00:00:02"
+    },
+    {
+      "id": "hw-anchor-b",
+      "side": "west",
+      "start": 0,
+      "end": 150,
+      "rate": 180,
+      "src": "192.0.2.21",
+      "dst": "198.51.100.60",
+      "sport": 30003,
+      "dport": 8443,
+      "protocol": "tcp",
+      "src_mac": "02:00:00:00:00:01",
+      "dst_mac": "02:00:00:00:00:02"
+    },
+    {
+      "id": "hw-return-b",
+      "side": "east",
+      "start": 0,
+      "end": 150,
+      "rate": 140,
+      "src": "198.51.100.60",
+      "dst": "192.0.2.21",
+      "sport": 53,
+      "dport": 50000,
+      "protocol": "udp",
+      "src_mac": "02:00:00:00:00:04",
+      "dst_mac": "02:00:00:00:00:03"
+    }
+  ],
+  "counters": [
+    {
+      "tick": 60,
+      "side": "west",
+      "port": "w20",
+      "tx": 4000000000,
+      "rx": 2000000000,
+      "epoch": "hw-w20-g3"
+    },
+    {
+      "tick": 90,
+      "side": "west",
+      "port": "w20",
+      "tx": 4975000000,
+      "rx": 2525000000,
+      "epoch": "hw-w20-g3"
+    },
+    {
+      "tick": 60,
+      "side": "east",
+      "port": "e20",
+      "tx": 6000000000,
+      "rx": 9000000000,
+      "epoch": "hw-e20-g3"
+    },
+    {
+      "tick": 90,
+      "side": "east",
+      "port": "e20",
+      "tx": 6525000000,
+      "rx": 9975000000,
+      "epoch": "hw-e20-g3"
+    },
+    {
+      "tick": 60,
+      "side": "west",
+      "port": "w01",
+      "tx": 1000000000,
+      "rx": 1000000000,
+      "epoch": "hw-w01-g1"
+    },
+    {
+      "tick": 90,
+      "side": "west",
+      "port": "w01",
+      "tx": 1675000000,
+      "rx": 1525000000,
+      "epoch": "hw-w01-g1"
+    },
+    {
+      "tick": 60,
+      "side": "west",
+      "port": "w21",
+      "tx": 5000000000,
+      "rx": 1000000000,
+      "epoch": "hw-w21-g1"
+    },
+    {
+      "tick": 90,
+      "side": "west",
+      "port": "w21",
+      "tx": 5300000000,
+      "rx": 1240000000,
+      "epoch": "hw-w21-g1"
+    }
+  ]
+}

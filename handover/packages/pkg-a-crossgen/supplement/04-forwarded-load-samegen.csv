@@ -1,0 +1,17 @@
+tick,status,side,port,peer,mbps,capacity_mbps,excess_mbps,flow_ids
+0,up,west,w01,e01,150,1000,0,yq-anchor-a
+0,up,west,w10,e10,240,1000,0,yq-agree-a
+0,up,east,e01,w01,120,1000,0,yq-return-a
+0,up,east,e10,w10,0,1000,0,
+60,up,west,w01,e01,150,1000,0,yq-anchor-a
+60,up,west,w10,e10,240,1000,0,yq-agree-a
+60,up,east,e01,w01,120,1000,0,yq-return-a
+60,up,east,e10,w10,0,1000,0,
+90,up,west,w01,e01,150,1000,0,yq-anchor-a
+90,up,west,w10,e10,240,1000,0,yq-agree-a
+90,up,east,e01,w01,120,1000,0,yq-return-a
+90,up,east,e10,w10,0,1000,0,
+120,up,west,w01,e01,0,1000,0,
+120,up,west,w10,e10,0,1000,0,
+120,up,east,e01,w01,0,1000,0,
+120,up,east,e10,w10,0,1000,0,
