@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="/web/core.css">
   <link rel="stylesheet" href="/web/workbench.css">
   <link rel="stylesheet" href="/web/evidence.css">
+  <link rel="stylesheet" href="/web/attribution.css">
   <script type="module" src="/web/app.js"></script>
 </head>
 <body>
@@ -15,6 +16,7 @@
       <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><div><strong>合缆</strong><span>链路聚合检修</span></div></div>
       <nav aria-label="工作区">
         <button type="button" data-pane="overview" aria-current="page">端口复核</button>
+        <button type="button" data-pane="attribution">哈希核验</button>
         <button type="button" data-pane="trial">检修试算</button>
         <button type="button" data-pane="handoff">交接件</button>
       </nav>
@@ -63,6 +65,37 @@
           <div class="section-head"><h2 id="counter-title">端口计数证据</h2><span class="muted unit">Mbps</span></div>
           <div id="counters" class="table-scroll"><p class="muted">暂无采样</p></div>
         </section>
+      </div>
+    </section>
+    <section id="attribution" class="pane" hidden aria-label="哈希模式离线核验">
+      <div class="attr-grid">
+        <form id="attr-form" class="surface editor attr-form">
+          <div class="section-head">
+            <h2>出口记录核验与补查安排</h2>
+            <button type="button" id="attr-demo" class="text-button">载入换组演示任务</button>
+          </div>
+          <label>核验录制
+            <select id="attr-capture"><option value="">选择已保存录制…</option></select>
+          </label>
+          <p id="attr-capture-meta" class="muted attr-meta">也可以直接载入右侧演示任务（会自动导入录制）。</p>
+          <div class="section-head line"><h3>可信流出口记录</h3><button type="button" id="attr-add-ev" class="text-button">添加一条</button></div>
+          <div id="attr-evidence-rows" class="attr-ev-rows"></div>
+          <div class="section-head line"><h3>值班员给出的可采点（JSON 数组）</h3></div>
+          <textarea id="attr-menu" rows="7" spellcheck="false"
+            placeholder='[{"id":"q1","slot":"s1","tick":24,"side":"west","flow":"某流标识"}]'></textarea>
+          <label class="attr-slot-label">预留的最后采集时段（slot 标识，可空）
+            <input id="attr-final-slot" type="text" placeholder="例如 s-final；同一时段只能接一侧">
+          </label>
+          <button type="submit" class="primary">离线核验并规划两种交接</button>
+          <p id="attr-notice" class="notice" role="status" hidden></p>
+          <p class="muted attr-hint">核验只使用录入记录与录制当刻的获选组/成员序，不采信录制里照抄的哈希；补查点只会从上方菜单中挑选。</p>
+        </form>
+        <div id="attr-result" class="attr-result">
+          <section class="surface attr-placeholder">
+            <h2>等待核验输入</h2>
+            <p class="muted">录入每条记录的时刻、发送端、流与实见出口后，将列出能解释观测的 L2/L3/L4 模式、逐条排除依据，并区分缺测、模式不可分与矛盾；随后给出班前排定两次与看首条再定末段两种安排的分支收缩表。</p>
+          </section>
+        </div>
       </div>
     </section>
     <section id="trial" class="pane" hidden aria-label="检修试算">

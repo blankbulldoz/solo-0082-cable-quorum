@@ -2,6 +2,7 @@ import { captureView, get, post, upload } from './api.js';
 import { drawComparison } from './comparison-panel.js';
 import { drawCounters } from './counter-panel.js';
 import { element, find, note } from './dom.js';
+import { initAttribution } from './attribution-panel.js';
 import { updateReceipts } from './handoff.js';
 import { drawLoads } from './load-panel.js';
 import { addWindow, populatePlan, readPlan } from './plan-editor.js';
@@ -182,3 +183,4 @@ find('receipt-file').addEventListener('change', action(async (event) => {
 }));
 
 action(refreshCaptures)();
+initAttribution();

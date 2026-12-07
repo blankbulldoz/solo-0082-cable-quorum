@@ -26,7 +26,8 @@ def get(workbench, target):
 def post(workbench, target, document):
     path = urlsplit(target).path
     handlers = {'/api/captures': workbench.import_capture, '/api/compare': workbench.trial,
-                '/api/seal': lambda raw: workbench.trial(raw, save=True), '/api/verify': workbench.verify}
+                '/api/seal': lambda raw: workbench.trial(raw, save=True), '/api/verify': workbench.verify,
+                '/api/attribution': workbench.attribution}
     if path not in handlers:
         raise RouteError(path)
     return handlers[path](document)

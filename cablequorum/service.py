@@ -1,4 +1,4 @@
-from . import capture, policy, receipts
+from . import attribution, capture, policy, receipts
 from .canonical import identifier
 from .comparison import compare
 from .load_export import render
@@ -55,3 +55,22 @@ class Workbench:
         self.store.put(('capture', receipt['capture_id'], record['title'], record),
                        ('receipt', receipt['id'], record['title'], receipt))
         return {'id': receipt['id'], 'capture_id': receipt['capture_id']}
+
+    def attribution(self, raw):
+        """离线哈希核验与两探针交接规划；可引用已存录制、携带任务包或直接提交录制。"""
+        request = obj(raw, '核验请求')
+        if isinstance(request.get('id'), str) and request['id']:
+            record = self.store.fetch('capture', request['id'])
+        elif isinstance(request.get('capture'), dict):
+            record = capture.normalize(request['capture'])
+            key = identifier(record)
+            self.store.put(('capture', key, record['title'], record))
+        elif isinstance(request.get('ports'), list) and isinstance(request.get('flows'), list):
+            # 直接提交一份同结构录制：没有附带记录与菜单时返回全候选基线。
+            record = capture.normalize(request)
+            key = identifier(record)
+            self.store.put(('capture', key, record['title'], record))
+        else:
+            raise InputError('请选择已保存录制，或在请求中携带完整录制/任务包')
+        return attribution.analyze(record, request.get('evidence'), request.get('menu'),
+                                   request.get('campaign'))

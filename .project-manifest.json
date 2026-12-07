@@ -91,6 +91,17 @@
         "web/index.html",
         "web/app.js"
       ]
+    },
+    {
+      "id": "hash-attribution",
+      "responsibility": "可信出口记录核验 L2/L3/L4 模式、缺测/不可分/矛盾分类与两探针固定/自适应交接规划",
+      "paths": [
+        "cablequorum/attribution.py",
+        "cablequorum/demo_task.py",
+        "examples/attribution-task.json",
+        "web/attribution-panel.js",
+        "web/attribution.css"
+      ]
     }
   ],
   "workflows": [
@@ -298,6 +309,27 @@
       "success": "导出可定位候补组接管后的出口",
       "failure": "不存在的录制标识拒绝导出",
       "verification": "python3 -m cablequorum.verify export"
+    },
+    {
+      "id": "attribution",
+      "name": "可信出口核验与两探针交接规划",
+      "entry": "POST /api/attribution（或 python3 -m cablequorum.attribution demo）",
+      "module_ids": [
+        "hash-attribution",
+        "direction",
+        "clock",
+        "workbench",
+        "browser"
+      ],
+      "steps": [
+        "按录入时刻、发送端、流和实见出口枚举 L2/L3/L4 投影并给出排除依据",
+        "区分缺测、同出口导致的模式不可分，以及与活动流窗口或获选组矛盾",
+        "仅从值班员可采菜单枚举两次采集，比较班前排定与首读自适应两种安排的分支收缩",
+        "按最坏残余两端组合最少、同值时当班确认数最多、标识稳定破并输出可复算指纹"
+      ],
+      "success": "换组演示中首读不同会让末时段改接另一侧，固定安排可唯一确认全部 9 个原组合",
+      "failure": "未知流、未知可采点或未知末时段返回 400，矛盾记录单独标注而不静默消去",
+      "verification": "python3 -m cablequorum.verify attribution"
     }
   ],
   "complexity": {

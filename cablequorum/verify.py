@@ -163,7 +163,84 @@ def export(probe):
     probe.request('/api/export?id=absent', status=404)
 
 
-CHECKS = {fn.__name__: fn for fn in (intake, reopen, pairing, election, timeline, load, counters, trial, seal, handoff, export)}
+def attribution(probe):
+    task = json.loads((ROOT / 'examples' / 'attribution-task.json').read_text(encoding='utf-8'))
+    report = probe.request('/api/attribution', task)
+    assert report['schema'] == 'cq-attribution-1'
+    assert report['consistent'] is True
+    assert report['evidence_summary']['total'] == 4
+    assert report['evidence_summary']['explained'] == 4
+    assert report['evidence_summary']['conflict'] == 0
+    for row in report['evidence']:
+        assert row['verdict'] == 'explained'
+        assert row['matching_modes'] == ['l2', 'l3', 'l4']
+        assert row['separates'] is True  # 多模式同出口：本条记录分不开它们
+    assert report['residual_count'] == 9
+    assert report['side_candidates']['west']['surviving'] == ['l2', 'l3', 'l4']
+    assert report['side_candidates']['east']['surviving'] == ['l2', 'l3', 'l4']
+    assert report['claimed_state'] == {'west': 'still_possible', 'east': 'still_possible'}
+
+    fixed = report['fixed']['best']
+    assert [action['id'] for action in fixed['actions']] == ['q-final-w', 'q-post-e']
+    assert (fixed['worst'], fixed['confirmed'], fixed['base_count']) == (1, 9, 9)
+    assert len(fixed['branches']) == 9 and all(branch['confirmed'] for branch in fixed['branches'])
+    for entry in report['fixed']['ranked']:
+        assert entry['slot_pair'][0] != entry['slot_pair'][1]  # 同时段不得并排两次采集
+
+    adaptive = report['adaptive']['best']
+    assert adaptive['first']['id'] == 'q-first-w'
+    policy = {node['first_reading']['port']: node for node in adaptive['policy']}
+    assert set(policy) == {'w11', 'w12'}
+    assert policy['w11']['decision']['item_id'] == 'q-final-w'   # 首读留在西端
+    assert policy['w12']['decision']['item_id'] == 'q-final-e'   # 首读指向 l4 后改接东端
+    confirmed_east = [b for b in policy['w12']['branches'] if b['combo_keys'] == ['l4+l2']]
+    assert confirmed_east and confirmed_east[0]['confirmed'] is True
+    demo = report['switch_demo']
+    assert demo is not None and demo['flips_side'] is True
+    assert {branch['final_side'] for branch in demo['branches']} == {'west', 'east'}
+
+    repeat = probe.request('/api/attribution', task)
+    assert repeat['fingerprint'] == report['fingerprint']  # 同输入稳定复算
+
+    cap_id = report['capture_id']
+    conflict = probe.request('/api/attribution', {
+        'id': cap_id,
+        'evidence': [{'id': 'c1', 'tick': 24, 'side': 'west', 'flow': 'mq-first-w', 'port': 'w01'}],
+    })
+    row = conflict['evidence'][0]
+    assert row['verdict'] == 'conflict' and row['reason'] == 'egress_not_member'
+    assert conflict['consistent'] is False
+
+    inactive = probe.request('/api/attribution', {
+        'id': cap_id,
+        'evidence': [{'id': 'c2', 'tick': 24, 'side': 'west', 'flow': 'ev-w1', 'port': 'w02'}],
+    })
+    assert inactive['evidence'][0]['reason'] == 'flow_inactive'
+
+    missing = probe.request('/api/attribution', {
+        'id': cap_id,
+        'evidence': [{'id': 'm1', 'tick': 8, 'side': 'west', 'flow': 'ev-w1', 'port': None}],
+    })
+    assert missing['evidence'][0]['verdict'] == 'missing'
+    assert missing['residual_count'] == 9
+
+    probe.request('/api/attribution', {
+        'id': cap_id,
+        'evidence': [{'tick': 1, 'side': 'west', 'flow': 'ghost', 'port': 'w01'}],
+    }, 400)
+    probe.request('/api/attribution', {
+        'id': cap_id, 'menu': task['menu'], 'campaign': {'final_slot': 'missing-slot'},
+    }, 400)
+
+    yard_missing = probe.request('/api/attribution', {
+        'id': probe.key,
+        'evidence': [{'id': 'y-m', 'tick': 0, 'side': 'west', 'flow': 'copier-west', 'port': None}],
+    })
+    assert yard_missing['evidence'][0]['verdict'] == 'missing'
+    assert yard_missing['capture_id'] == probe.key
+
+
+CHECKS = {fn.__name__: fn for fn in (intake, reopen, pairing, election, timeline, load, counters, trial, seal, handoff, export, attribution)}
 
 
 def main():
