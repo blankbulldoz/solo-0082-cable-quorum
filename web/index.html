@@ -68,13 +68,14 @@
     <section id="trial" class="pane" hidden aria-label="检修试算">
       <div class="trial-grid">
         <form id="trial-form" class="surface editor">
-          <div class="section-head"><h2>检修候选</h2><button type="button" id="sample-plan" class="text-button">装入演示候选</button></div>
+          <div class="section-head"><h2>检修候选</h2><div class="head-actions"><button type="button" id="sample-plan" class="text-button">装入限用演示候选</button><button type="button" id="sample-drain" class="text-button">装入排空示例</button></div></div>
           <div class="policy-fields">
             <label>最少成员数<input id="min-links" type="number" min="1" max="32" value="2" required></label>
             <label>西端哈希<select id="hash-west"><option value="l2">二层</option><option value="l3">三层</option><option value="l4" selected>四层</option></select></label>
             <label>东端哈希<select id="hash-east"><option value="l2">二层</option><option value="l3" selected>三层</option><option value="l4">四层</option></select></label>
           </div>
-          <div class="section-head line"><h3>端口限用区间</h3><button type="button" id="add-window" class="text-button">添加区间</button></div>
+          <div class="section-head line"><h3>端口检修区间（限用 / 排空）</h3><button type="button" id="add-window" class="text-button">添加区间</button></div>
+          <p class="editor-hint">「限用」区间内端口立即隔离、流马上换口；「排空」只钉住区间起点前已在该双端成员上的旧流，新流与故障改道流不得进入，资格中断即改道且恢复不回迁。</p>
           <div id="windows"></div>
           <button type="submit" class="primary">计算变化</button>
         </form>

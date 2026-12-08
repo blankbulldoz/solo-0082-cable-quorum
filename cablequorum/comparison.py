@@ -11,5 +11,6 @@ def compare(capture, original, candidate):
         for old, new in zip(left['flows'], right['flows']):
             if (old['port'], old['peer'], old['status']) != (new['port'], new['peer'], new['status']):
                 changes.append(dict(id=old['id'], side=old['side'], rate=old['rate'], old=old, new=new))
-        result.append(dict(tick=left['tick'], base=summarize(left), candidate=summarize(right), flows=changes))
+        result.append(dict(tick=left['tick'], base=summarize(left), candidate=summarize(right),
+                           flows=changes, drain=right.get('drain')))
     return result

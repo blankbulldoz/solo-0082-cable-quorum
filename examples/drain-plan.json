@@ -1,0 +1,16 @@
+{
+  "min_links": 2,
+  "hash": {
+    "west": "l3",
+    "east": "l3"
+  },
+  "disabled": [
+    {
+      "side": "west",
+      "port": "w03",
+      "start": 6,
+      "end": 24,
+      "mode": "drain"
+    }
+  ]
+}

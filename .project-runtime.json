@@ -43,6 +43,10 @@
       "command": "python3 -m cablequorum.verify trial"
     },
     {
+      "workflow_id": "drain",
+      "command": "python3 -m cablequorum.verify drain"
+    },
+    {
       "workflow_id": "seal",
       "command": "python3 -m cablequorum.verify seal"
     },

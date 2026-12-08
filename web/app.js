@@ -151,6 +151,24 @@ find('sample-plan').addEventListener('click', action(async () => {
   populatePlan(state.record, raw);
   invalidateTrial();
 }));
+find('sample-drain').addEventListener('click', action(async () => {
+  const response = await fetch('/examples/drain-demo.json');
+  if (!response.ok) throw new Error('排空示例录制无法读取。');
+  const uploaded = await upload('/api/captures', await response.blob());
+  await refreshCaptures();
+  await openCapture(uploaded.id);
+  const plan = await get('/examples/drain-plan.json');
+  populatePlan(state.record, plan);
+  const ticket = ++state.edit;
+  const trial = { id: state.key, plan: readPlan() };
+  const result = await post('/api/compare', trial);
+  if (ticket !== state.edit) return;
+  state.trial = trial;
+  drawComparison(result);
+  find('seal').disabled = false;
+  pane('trial');
+  notice('排空示例已试算：在「观测边界」选择第 6、10、12、16 秒，查看旧流保留、自然退出、中断改道与恢复不回迁。');
+}));
 find('trial-form').addEventListener('submit', action(async (event) => {
   event.preventDefault();
   requireRecord();

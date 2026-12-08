@@ -243,6 +243,28 @@
       "verification": "python3 -m cablequorum.verify trial"
     },
     {
+      "id": "drain",
+      "name": "排空候选的钉住、改道与可下线时刻",
+      "entry": "POST /api/compare、POST /api/seal",
+      "module_ids": [
+        "trial",
+        "clock",
+        "qualification",
+        "election",
+        "direction",
+        "workbench",
+        "archive"
+      ],
+      "steps": [
+        "区间起点钉住起点前已在双端成员上的旧流，起点同刻新流不钉住",
+        "资格中断或换组时钉住立即改道，窗口内恢复也不认回旧占用",
+        "按最后一条原占用释放刻标出成员可下线时刻并随封存复算"
+      ],
+      "success": "排空示例中可见三条旧流保留、新流回避、第 12 秒改道、第 16 秒恢复不回迁",
+      "failure": "被改动的排空交接件复算不一致时拒绝",
+      "verification": "python3 -m cablequorum.verify drain"
+    },
+    {
       "id": "seal",
       "name": "封存转换可复算证据",
       "entry": "POST /api/seal、GET /api/receipts/<id>",
@@ -310,6 +332,7 @@
       "方向哈希及出口负载投影",
       "同端口同代计数窗口",
       "半开检修叠加和双侧比较",
+      "排空钉住的一次性占用生命周期与可下线时刻",
       "交接件独立复算与原子接收"
     ]
   }

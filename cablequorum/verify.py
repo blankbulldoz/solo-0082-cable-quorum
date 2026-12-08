@@ -156,6 +156,90 @@ def handoff(probe):
         assert other.request('/api/receipts/' + receipt['id']) == receipt
 
 
+def drain(probe):
+    demo = example('drain-demo')
+    key = probe.request('/api/captures', demo)['id']
+    plan = example('drain-plan')
+    request = {'id': key, 'plan': plan}
+    rows = probe.request('/api/compare', request)
+    # 整段重放确定性：同样的候选第二次试算必须逐行一致（封存摘要也依赖这一点）。
+    assert rows == probe.request('/api/compare', request)
+    by_tick = {row['tick']: row for row in rows}
+    assert [row['tick'] for row in rows] == sorted(by_tick)
+    assert {6, 9, 10, 12, 16, 24}.issubset(by_tick)
+
+    window = by_tick[6]['drain']['windows'][0]
+    assert (window['side'], window['port'], window['start'], window['end'], window['state']) == (
+        'west', 'w03', 6, 24, 'draining')
+    assert window['member'] == {'west': 'w03', 'east': 'e03', 'speed': 1000, 'group': '11:21:1000'}
+    pins = {pin['id']: pin for pin in window['pins']}
+    assert set(pins) == {'old-west-a', 'old-west-b', 'old-east-a'}
+    assert pins['old-west-a']['egress'] == pins['old-west-b']['egress'] == 'w03'
+    assert pins['old-east-a']['egress'] == 'e03'
+    newcomers = {flow['id']: flow for flow in window['new_flows']}
+    assert newcomers['new-west-at6']['start'] == 6
+    # 窗口起点恰好有新流：不算入口旧占用，排空路由把它分到幸存者 w01。
+    assert newcomers['new-west-at6']['port'] == 'w01'
+
+    changed_at_nine = {change['id']: change for change in by_tick[9]['flows']}
+    assert (changed_at_nine['new-east-later']['old']['port'],
+            changed_at_nine['new-east-later']['new']['port']) == ('e01', 'e02')
+
+    ended = {pin['id']: pin for pin in by_tick[10]['drain']['windows'][0]['pins']}['old-west-a']
+    assert ended['outcome'] == 'ended' and ended['release_tick'] == 10
+
+    broken = by_tick[12]['drain']['windows'][0]
+    assert any(event['kind'] == 'break' and event['tick'] == 12 for event in broken['events'])
+    broken_pins = {pin['id']: pin for pin in broken['pins']}
+    assert broken_pins['old-west-b']['outcome'] == 'rerouted'
+    assert broken_pins['old-west-b']['current_port'] == 'w02'
+    assert broken_pins['old-east-a']['outcome'] == 'rerouted'
+    assert broken_pins['old-east-a']['current_port'] == 'e01'
+    assert '同步' in broken_pins['old-west-b']['reason']
+    assert broken['ready_at'] == 12 and broken['ready_basis'] == 'reroute'
+    assert by_tick[12]['base']['members'] == by_tick[12]['candidate']['members'] == 2
+
+    recovered = by_tick[16]['drain']['windows'][0]
+    assert any(event['kind'] == 'recover' and event['tick'] == 16 for event in recovered['events'])
+    changed_at_sixteen = {change['id']: change for change in by_tick[16]['flows']}
+    # 录制基线在恢复后按普通哈希把旧流认回 w03/e03；排空候选必须拒绝认回旧占用。
+    assert (changed_at_sixteen['old-west-b']['old']['port'],
+            changed_at_sixteen['old-west-b']['new']['port']) == ('w03', 'w02')
+    assert (changed_at_sixteen['old-east-a']['old']['port'],
+            changed_at_sixteen['old-east-a']['new']['port']) == ('e03', 'e01')
+    recovered_pins = {pin['id']: pin for pin in recovered['pins']}
+    assert recovered_pins['old-west-b']['current_port'] == 'w02'
+    assert recovered_pins['old-east-a']['current_port'] == 'e01'
+    assert all(change['new']['drain']['role'] in ('rerouted', 'free')
+               for change in by_tick[16]['flows'] if change['new']['drain'])
+
+    closed = by_tick[24]['drain']['windows'][0]
+    assert closed['active'] is False and closed['state'] == 'closed'
+
+    receipt = probe.request('/api/seal', request)
+    assert probe.request('/api/seal', request) == receipt
+    with loopback() as base:
+        other = object.__new__(Probe)
+        other.base = base
+        verified = other.request('/api/verify', receipt)
+        assert verified['id'] == receipt['id']
+        assert other.request('/api/captures/' + verified['capture_id'])['title'] == demo['title']
+
+    # 无中断的干净排空：w01/e01 在 l4 下只钉住 old-east-a（0→20），
+    # 原流自然结束的第 20 秒即成员可下线时刻，依据为原流结束而非故障改道。
+    clean_plan = {
+        'min_links': 2, 'hash': {'west': 'l4', 'east': 'l4'},
+        'disabled': [{'side': 'west', 'port': 'w01', 'start': 4, 'end': 26, 'mode': 'drain'}],
+    }
+    clean_rows = probe.request('/api/compare', {'id': key, 'plan': clean_plan})
+    clean_ledger = [row['drain']['windows'][0] for row in clean_rows
+                    if row['drain'] and row['drain']['windows']][-1]
+    assert clean_ledger['ready_at'] == 20 and clean_ledger['ready_basis'] == 'flow_end'
+    clean_pin = clean_ledger['pins'][0]
+    assert clean_pin['id'] == 'old-east-a' and clean_pin['egress'] == 'e01'
+    assert clean_pin['outcome'] == 'ended' and clean_pin['release_tick'] == 20
+
+
 def export(probe):
     rows = list(csv.DictReader(StringIO(probe.view('export'))))
     assert rows and {'west', 'east'} <= {r['side'] for r in rows}
@@ -163,7 +247,7 @@ def export(probe):
     probe.request('/api/export?id=absent', status=404)
 
 
-CHECKS = {fn.__name__: fn for fn in (intake, reopen, pairing, election, timeline, load, counters, trial, seal, handoff, export)}
+CHECKS = {fn.__name__: fn for fn in (intake, reopen, pairing, election, timeline, load, counters, trial, drain, seal, handoff, export)}
 
 
 def main():
